@@ -1,8 +1,8 @@
 """Конфигурация проекта «RAG-ассистент поддержки онлайн-кинотеатра "Фильмоскоп"».
 
-Все параметры собраны в одном месте, чтобы Jupyter Notebook и CLI работали с одинаковыми
-значениями, а в ``outputs/report.json`` было видно, с каким конфигом получены
-метрики. Переопределение — переменными окружения (см. ``.env.example``).
+Все параметры собраны здесь, чтобы Jupyter Notebook и CLI работали с одними
+значениями, а по ``outputs/report.json`` было видно, с каким конфигом получены
+метрики. Модели, LLM и порог можно переопределить переменными окружения (см. ``.env.example``).
 """
 
 from __future__ import annotations
@@ -21,10 +21,10 @@ DATASET_PATH = DATA_DIR / "filmoskop_kb.json"
 def load_dotenv(path: Path) -> None:
     """Подхватить переменные из ``.env`` в корне проекта.
 
-    Задание требует воспроизводимости: ключи LLM не должны попадать в код,
-    поэтому их удобно держать в ``.env`` (файл в ``.gitignore``). Формат
-    простой: ``KEY=VALUE``, строки с ``#`` — комментарии. Реальные переменные
-    окружения имеют приоритет: ``setdefault`` не перезаписывает их.
+    Ключи LLM не должны попадать в код, поэтому их держат в ``.env`` (файл в
+    ``.gitignore``). Формат простой: ``KEY=VALUE``, строки с ``#`` —
+    комментарии, кавычки вокруг значения снимаются. Переменные, уже заданные
+    в окружении, не перезаписываются (``setdefault``).
     """
     if not path.is_file():
         return
@@ -55,9 +55,9 @@ CHUNK_OVERLAP = 50
 MIN_CHUNK_TOKENS = 100
 
 # --- Эмбеддинги и индекс ----------------------------------------------------
-# Стандарт курса — intfloat/multilingual-e5-base (768). Модель меньше (e5-small)
-# допустима как компромисс по памяти CPU, но качество ниже: на нашем корпусе
-# это видно по recall@5, поэтому по умолчанию стоит модель из урока.
+# Модель из уроков — intfloat/multilingual-e5-base (768). Если на CPU не хватает
+# памяти, через EMBED_MODEL можно подставить e5-small, но порог тогда нужно
+# подбирать заново: сходства у разных моделей разные.
 EMBED_MODEL = os.getenv("EMBED_MODEL", "intfloat/multilingual-e5-base")
 EMBED_DEVICE = os.getenv("EMBED_DEVICE", "auto")
 EMBED_BATCH_SIZE = int(os.getenv("EMBED_BATCH_SIZE", "32"))
@@ -91,11 +91,15 @@ LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "")
 LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.0"))
 LLM_MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "200"))
+# Эксперимент с лимитом длины ответа: итоговая конфигурация и gold context
+# прогоняются ещё раз с этим max_tokens, остальное без изменений. Так видно,
+# сколько ошибок даёт обрыв ответа, а не сама модель. 0 — эксперимент выключен.
+MAX_TOKENS_EXPERIMENT = int(os.getenv("MAX_TOKENS_EXPERIMENT", "512"))
 LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "60"))
 LLM_MODE = os.getenv("LLM_MODE", "auto")  # режимы: auto | stub | api
 
-# Каноническая фраза отказа из урока — одна и та же в промпте, заглушке и
-# проверках. По ней же считается «уместный отказ» на gap-запросах.
+# Фраза отказа одна на весь проект: её требует промпт, её же возвращает
+# StubLLM, и только по ней считается «уместный отказ» на gap-запросах.
 REFUSAL_PHRASE = "В базе знаний ответа нет"
 
 # --- Оценка -----------------------------------------------------------------
@@ -132,7 +136,7 @@ class RunConfig:
     embed_model: str = EMBED_MODEL
     top_k: int = TOP_K
     threshold: float = DEFAULT_THRESHOLD
-    retrieval_mode: str = "dense"  # режимы: dense | hybrid
+    retrieval_mode: str = "dense"  # режимы: dense | hybrid | dense+rerank | hybrid+rerank
     seed: int = SEED
     llm_mode: str = LLM_MODE
     llm_model: str = LLM_MODEL or "stub"

@@ -1,9 +1,9 @@
-"""Оркестрация проекта: от сырого датасета до сводного отчёта.
+"""Функции отдельных этапов: от сырого датасета до ответов и метрик.
 
-Функции модуля соответствуют этапам задания, поэтому их же вызывает Jupyter Notebook:
-аудит -> чанкинг -> эмбеддинги/индекс -> retrieval -> улучшение -> генерация ->
-оценка -> диагностика. ``run_all`` собирает всё в один отчёт для
-``outputs/report.json``.
+Порядок функций повторяет этапы задания: аудит -> чанкинг ->
+эмбеддинги/индекс -> retrieval -> генерация -> оценка. Полный прогон и
+сборку ``outputs/report.json`` делает ``run.run_all``; Jupyter Notebook и
+CLI вызывают его, а отдельные функции отсюда — для примеров и проверок.
 """
 
 from __future__ import annotations
@@ -61,10 +61,8 @@ class Experiment:
 def prepare_corpus(include_archive: bool = False) -> Corpus:
     """Загрузить датасет, измерить дефекты, очистить и измерить снова.
 
-    Ключевой принцип задания: аудит и очистка меряются **одними и теми же**
-    эвристиками. Поэтому audit_before и audit_after считаются одной функцией
-    ``audit_corpus`` на сырых и очищенных текстах — иначе «стало лучше» было
-    бы нечем подтвердить.
+    До и после очистки корпус меряется одной функцией ``audit_corpus``:
+    только так «было → стало» можно сравнивать между собой.
     """
     raw_docs, queries = data.load_raw_dataset(config.DATASET_PATH)
     audit_before = data.audit_corpus(raw_docs)
@@ -92,14 +90,13 @@ def prepare_corpus(include_archive: bool = False) -> Corpus:
 def build_experiment(corpus: Corpus, strategy: str, embedder=None, use_cache: bool = True) -> Experiment:
     """Нарезать корпус стратегией, посчитать эмбеддинги и собрать индекс.
 
-    Эмбеддинги кэшируются по хэшу текстов и имени модели: пересчёт после
-    правки кода не должен заново гонять 146 чанков через e5-base. Кэш
-    инвалидируется сам, если изменился хоть один текст чанка, — это важно,
-    потому что мы правили нормализацию заголовков и должны были пересчитать
-    векторы именно для затронутых чанков.
+    Эмбеддинги кэшируются по хэшу текстов и имени модели, чтобы не гонять все
+    чанки через e5-base при каждом прогоне. Если изменится текст хотя бы
+    одного чанка, хэш изменится и векторы пересчитаются сами.
     """
-    # В индекс идут только канонические представители alias-групп:
-    # иначе почти-дубль займёт второе место в top-K и вытеснит другой раздел.
+    # В индекс идут все живые разделы, включая alias-дубли: retrieval
+    # схлопывает их в один слот по alias_group, поэтому контекст не дублируется,
+    # но запрос может совпасть с более подходящей формулировкой статьи.
     chunks = build_chunks(corpus.docs, strategy=strategy)
     embedder = embedder or E5Embedder()
     vectors = embed_passages_cached(embedder, [chunk.text for chunk in chunks], use_cache=use_cache)
@@ -127,11 +124,10 @@ def make_retriever(experiment: Experiment, embedder, threshold: float = 0.0, rer
 
 
 def compare_chunking(corpus: Corpus, experiments: dict[str, Experiment], embedder) -> dict:
-    """Сравнить стратегии на одном наборе запросов и одних метриках.
+    """Сравнить стратегии на одних и тех же запросах и метриках.
 
-    Задание требует именно этого: обе стратегии проверяются одинаковым
-    плотным поиском без реранкера и порога, чтобы разница в recall@5
-    объяснялась нарезкой, а не другими улучшениями.
+    Обе стратегии проверяются одинаковым плотным поиском без реранкера и
+    порога, чтобы разница в recall@5 объяснялась только нарезкой.
     """
     comparison = {}
     for strategy, experiment in experiments.items():
@@ -169,13 +165,29 @@ def metadata_filter_demo(retriever: Retriever, query: str, category: str = confi
     }
 
 
-def run_answers(retriever: Retriever, queries: list[dict], llm, mode: str = "dense", threshold: float = 0.0, k: int = config.TOP_K) -> list[generation.Answer]:
-    """Прогнать генерацию по всем запросам."""
+def run_answers(
+    retriever: Retriever,
+    queries: list[dict],
+    llm,
+    mode: str = "dense",
+    threshold: float = 0.0,
+    k: int = config.TOP_K,
+    max_tokens: int | None = None,
+) -> list[generation.Answer]:
+    """Прогнать генерацию по всем запросам (``max_tokens=None`` — лимит из конфига)."""
     pipeline = generation.GroundedGenerator(retriever, llm)
-    return [pipeline.answer(query["query"], k=k, mode=mode, threshold=threshold) for query in queries]
+    return [
+        pipeline.answer(query["query"], k=k, mode=mode, threshold=threshold, max_tokens=max_tokens)
+        for query in queries
+    ]
 
 
-def run_gold_answers(corpus: Corpus, queries: list[dict], llm) -> list[generation.Answer]:
+def run_gold_answers(
+    corpus: Corpus,
+    queries: list[dict],
+    llm,
+    max_tokens: int | None = None,
+) -> list[generation.Answer]:
     """Диагностический прогон с золотым контекстом (поиск заменён разметкой)."""
     answers = []
     for query in queries:
@@ -196,15 +208,16 @@ def run_gold_answers(corpus: Corpus, queries: list[dict], llm) -> list[generatio
                     hits=[],
                     context_texts=[],
                     mode="gold",
+                    refusal_kind=generation.REFUSAL,
                 )
             )
             continue
-        answers.append(generation.answer_with_gold_context(query["query"], gold_texts, llm))
+        answers.append(generation.answer_with_gold_context(query["query"], gold_texts, llm, max_tokens=max_tokens))
     return answers
 
 
 def environment_info() -> dict:
-    """Окружение прогона: версии, платформа, бэкенд индекса."""
+    """Окружение прогона: версия Python, платформа, время запуска и версии numpy, torch, sentence-transformers, faiss."""
     info = {
         "python": platform.python_version(),
         "platform": platform.platform(),

@@ -56,17 +56,17 @@
       },
       "chars": {
         "min": 70,
-        "p50": 642,
+        "p50": 662,
         "p90": 1538,
         "max": 1851,
-        "mean": 774.4
+        "mean": 779.9
       },
       "tokens": {
         "min": 14,
-        "p50": 158,
+        "p50": 159,
         "p90": 360,
         "max": 471,
-        "mean": 195.8
+        "mean": 197.1
       },
       "docs_with_html_markup": 0,
       "docs_with_mojibake": 0,
@@ -129,12 +129,12 @@
       {
         "doc_id": 52,
         "title": "Раздел справки (архив)",
-        "reason": "страница-заглушка («раздел в разработке», «статья обновляется» и т.п.)"
+        "reason": "служебная страница без ответа («раздел в разработке», «статья обновляется» и т.п.)"
       },
       {
         "doc_id": 53,
         "title": "Раздел перенесён",
-        "reason": "страница-заглушка («раздел в разработке», «статья обновляется» и т.п.)"
+        "reason": "служебная страница без ответа («раздел в разработке», «статья обновляется» и т.п.)"
       },
       {
         "doc_id": 65,
@@ -159,12 +159,12 @@
       {
         "doc_id": 71,
         "title": "Статья обновляется",
-        "reason": "страница-заглушка («раздел в разработке», «статья обновляется» и т.п.)"
+        "reason": "служебная страница без ответа («раздел в разработке», «статья обновляется» и т.п.)"
       },
       {
         "doc_id": 74,
         "title": "Раздел в разработке",
-        "reason": "страница-заглушка («раздел в разработке», «статья обновляется» и т.п.)"
+        "reason": "служебная страница без ответа («раздел в разработке», «статья обновляется» и т.п.)"
       },
       {
         "doc_id": 84,
@@ -199,7 +199,7 @@
       {
         "doc_id": 126,
         "title": "Проверка вёрстки",
-        "reason": "страница-заглушка («раздел в разработке», «статья обновляется» и т.п.)"
+        "reason": "служебная страница без ответа («раздел в разработке», «статья обновляется» и т.п.)"
       },
       {
         "doc_id": 136,
@@ -219,12 +219,12 @@
       {
         "doc_id": 153,
         "title": "Таблица совместимости (фрагмент)",
-        "reason": "страница-заглушка («раздел в разработке», «статья обновляется» и т.п.)"
+        "reason": "служебная страница без ответа («раздел в разработке», «статья обновляется» и т.п.)"
       },
       {
         "doc_id": 156,
         "title": "Схема разделов (изображение)",
-        "reason": "страница-заглушка («раздел в разработке», «статья обновляется» и т.п.)"
+        "reason": "служебная страница без ответа («раздел в разработке», «статья обновляется» и т.п.)"
       },
       {
         "doc_id": 164,
@@ -283,6 +283,192 @@
         "chars_after": 1616
       }
     ],
+    "alias_groups": [
+      {
+        "canonical": 0,
+        "merged_sentences": 4,
+        "merged_chars": 435,
+        "members": [
+          {
+            "doc_id": 0,
+            "title": "Промокоды",
+            "chars_before": 435,
+            "sentences": 4,
+            "unique_sentences": 0,
+            "kept": 4
+          },
+          {
+            "doc_id": 95,
+            "title": "Промокоды и скидки",
+            "chars_before": 435,
+            "sentences": 4,
+            "unique_sentences": 0,
+            "kept": 4
+          }
+        ]
+      },
+      {
+        "canonical": 7,
+        "merged_sentences": 6,
+        "merged_chars": 603,
+        "members": [
+          {
+            "doc_id": 7,
+            "title": "Удаление аккаунта",
+            "chars_before": 483,
+            "sentences": 5,
+            "unique_sentences": 1,
+            "kept": 5
+          },
+          {
+            "doc_id": 121,
+            "title": "Как удалить аккаунт",
+            "chars_before": 523,
+            "sentences": 5,
+            "unique_sentences": 1,
+            "kept": 5
+          }
+        ]
+      },
+      {
+        "canonical": 23,
+        "merged_sentences": 9,
+        "merged_chars": 859,
+        "members": [
+          {
+            "doc_id": 23,
+            "title": "Ошибка P-107 (браузер)",
+            "chars_before": 731,
+            "sentences": 8,
+            "unique_sentences": 1,
+            "kept": 8
+          },
+          {
+            "doc_id": 160,
+            "title": "Ошибка P-107 в браузере",
+            "chars_before": 732,
+            "sentences": 8,
+            "unique_sentences": 1,
+            "kept": 8
+          }
+        ]
+      },
+      {
+        "canonical": 77,
+        "merged_sentences": 4,
+        "merged_chars": 429,
+        "members": [
+          {
+            "doc_id": 77,
+            "title": "Как смотреть с телефона на большом экране",
+            "chars_before": 429,
+            "sentences": 4,
+            "unique_sentences": 0,
+            "kept": 4
+          },
+          {
+            "doc_id": 175,
+            "title": "Трансляция через Chromecast и AirPlay",
+            "chars_before": 429,
+            "sentences": 4,
+            "unique_sentences": 0,
+            "kept": 4
+          }
+        ]
+      },
+      {
+        "canonical": 83,
+        "merged_sentences": 4,
+        "merged_chars": 362,
+        "members": [
+          {
+            "doc_id": 83,
+            "title": "Как зарегистрироваться",
+            "chars_before": 362,
+            "sentences": 4,
+            "unique_sentences": 0,
+            "kept": 4
+          },
+          {
+            "doc_id": 151,
+            "title": "Регистрация аккаунта",
+            "chars_before": 362,
+            "sentences": 4,
+            "unique_sentences": 0,
+            "kept": 4
+          }
+        ]
+      },
+      {
+        "canonical": 86,
+        "merged_sentences": 7,
+        "merged_chars": 769,
+        "members": [
+          {
+            "doc_id": 86,
+            "title": "Поддерживаемые устройства",
+            "chars_before": 596,
+            "sentences": 6,
+            "unique_sentences": 1,
+            "kept": 6
+          },
+          {
+            "doc_id": 146,
+            "title": "На каких устройствах работает «Фильмоскоп»",
+            "chars_before": 570,
+            "sentences": 6,
+            "unique_sentences": 1,
+            "kept": 6
+          }
+        ]
+      },
+      {
+        "canonical": 105,
+        "merged_sentences": 4,
+        "merged_chars": 465,
+        "members": [
+          {
+            "doc_id": 105,
+            "title": "Поиск фильмов и сериалов",
+            "chars_before": 465,
+            "sentences": 4,
+            "unique_sentences": 0,
+            "kept": 4
+          },
+          {
+            "doc_id": 158,
+            "title": "Поиск по каталогу",
+            "chars_before": 465,
+            "sentences": 4,
+            "unique_sentences": 0,
+            "kept": 4
+          }
+        ]
+      },
+      {
+        "canonical": 106,
+        "merged_sentences": 4,
+        "merged_chars": 389,
+        "members": [
+          {
+            "doc_id": 106,
+            "title": "Чеки и история платежей",
+            "chars_before": 389,
+            "sentences": 4,
+            "unique_sentences": 0,
+            "kept": 4
+          },
+          {
+            "doc_id": 115,
+            "title": "Квитанции и история оплат",
+            "chars_before": 389,
+            "sentences": 4,
+            "unique_sentences": 0,
+            "kept": 4
+          }
+        ]
+      }
+    ],
     "n_queries": 66,
     "query_kinds": {
       "exact": 15,
@@ -295,16 +481,16 @@
     "fixed": {
       "chunks": {
         "strategy": "fixed",
-        "n_chunks": 146,
-        "n_docs": 146,
+        "n_chunks": 150,
+        "n_docs": 150,
         "tokens_min": 22,
         "tokens_p50": 172,
         "tokens_p90": 361,
         "tokens_max": 471,
-        "tokens_mean": 201.4,
-        "chunks_shorter_than_100": 15,
+        "tokens_mean": 199.7,
+        "chunks_shorter_than_100": 17,
         "chunks_truncated": 3,
-        "truncated_share_pct": 2.1,
+        "truncated_share_pct": 2.0,
         "chunks_per_doc_mean": 1.0,
         "multi_chunk_docs": 0
       },
@@ -315,14 +501,14 @@
         "overall": {
           "n_queries": 66,
           "n_answerable": 56,
-          "precision@5": 0.225,
+          "precision@5": 0.2214,
           "precision_ceiling@5": 0.2679,
-          "recall@5": 0.8661,
-          "mrr": 0.6238,
-          "hit_rate": 0.9464,
-          "full_coverage_rate": 0.7857,
+          "recall@5": 0.8482,
+          "mrr": 0.6241,
+          "hit_rate": 0.9286,
+          "full_coverage_rate": 0.7679,
           "empty_result_rate": 0.0,
-          "gap_max_score_mean": 0.8207
+          "gap_max_score_mean": 0.8208
         },
         "by_kind": {
           "exact": {
@@ -351,18 +537,18 @@
           },
           "semantic": {
             "n": 25,
-            "precision@5": 0.184,
-            "recall@5": 0.86,
-            "rr": 0.504,
-            "hit": 0.88,
-            "full_coverage": 0.84
+            "precision@5": 0.176,
+            "recall@5": 0.82,
+            "rr": 0.5047,
+            "hit": 0.84,
+            "full_coverage": 0.8
           }
         },
         "recall_curve": {
           "1": 0.375,
           "3": 0.6429,
-          "5": 0.8661,
-          "10": 0.9554,
+          "5": 0.8482,
+          "10": 0.9643,
           "20": 1.0
         }
       }
@@ -370,16 +556,16 @@
     "sentence": {
       "chunks": {
         "strategy": "sentence",
-        "n_chunks": 146,
-        "n_docs": 146,
+        "n_chunks": 150,
+        "n_docs": 150,
         "tokens_min": 22,
         "tokens_p50": 172,
         "tokens_p90": 361,
         "tokens_max": 471,
-        "tokens_mean": 201.4,
-        "chunks_shorter_than_100": 15,
+        "tokens_mean": 199.7,
+        "chunks_shorter_than_100": 17,
         "chunks_truncated": 3,
-        "truncated_share_pct": 2.1,
+        "truncated_share_pct": 2.0,
         "chunks_per_doc_mean": 1.0,
         "multi_chunk_docs": 0
       },
@@ -390,14 +576,14 @@
         "overall": {
           "n_queries": 66,
           "n_answerable": 56,
-          "precision@5": 0.225,
+          "precision@5": 0.2214,
           "precision_ceiling@5": 0.2679,
-          "recall@5": 0.8661,
-          "mrr": 0.6238,
-          "hit_rate": 0.9464,
-          "full_coverage_rate": 0.7857,
+          "recall@5": 0.8482,
+          "mrr": 0.6241,
+          "hit_rate": 0.9286,
+          "full_coverage_rate": 0.7679,
           "empty_result_rate": 0.0,
-          "gap_max_score_mean": 0.8207
+          "gap_max_score_mean": 0.8208
         },
         "by_kind": {
           "exact": {
@@ -426,18 +612,18 @@
           },
           "semantic": {
             "n": 25,
-            "precision@5": 0.184,
-            "recall@5": 0.86,
-            "rr": 0.504,
-            "hit": 0.88,
-            "full_coverage": 0.84
+            "precision@5": 0.176,
+            "recall@5": 0.82,
+            "rr": 0.5047,
+            "hit": 0.84,
+            "full_coverage": 0.8
           }
         },
         "recall_curve": {
           "1": 0.375,
           "3": 0.6429,
-          "5": 0.8661,
-          "10": 0.9554,
+          "5": 0.8482,
+          "10": 0.9643,
           "20": 1.0
         }
       }
@@ -447,67 +633,67 @@
         "strategy": "fixed",
         "size": 512,
         "overlap": 50,
-        "n_chunks": 146,
+        "n_chunks": 150,
         "chunks_truncated": 3,
-        "truncated_share_pct": 2.1,
+        "truncated_share_pct": 2.0,
         "multi_chunk_docs": 0,
-        "recall@5": 0.8661,
-        "mrr": 0.6238
+        "recall@5": 0.8482,
+        "mrr": 0.6241
       },
       {
         "strategy": "fixed",
         "size": 384,
         "overlap": 48,
-        "n_chunks": 158,
+        "n_chunks": 162,
         "chunks_truncated": 15,
-        "truncated_share_pct": 9.5,
+        "truncated_share_pct": 9.3,
         "multi_chunk_docs": 12,
         "recall@5": 0.8214,
-        "mrr": 0.6128
+        "mrr": 0.6152
       },
       {
         "strategy": "fixed",
         "size": 256,
         "overlap": 32,
-        "n_chunks": 195,
+        "n_chunks": 199,
         "chunks_truncated": 49,
-        "truncated_share_pct": 25.1,
+        "truncated_share_pct": 24.6,
         "multi_chunk_docs": 49,
         "recall@5": 0.7768,
-        "mrr": 0.603
+        "mrr": 0.6128
       },
       {
         "strategy": "sentence",
         "size": 512,
         "overlap": 50,
-        "n_chunks": 146,
+        "n_chunks": 150,
         "chunks_truncated": 3,
-        "truncated_share_pct": 2.1,
+        "truncated_share_pct": 2.0,
         "multi_chunk_docs": 0,
-        "recall@5": 0.8661,
-        "mrr": 0.6238
+        "recall@5": 0.8482,
+        "mrr": 0.6241
       },
       {
         "strategy": "sentence",
         "size": 384,
         "overlap": 48,
-        "n_chunks": 158,
+        "n_chunks": 162,
         "chunks_truncated": 3,
         "truncated_share_pct": 1.9,
         "multi_chunk_docs": 12,
         "recall@5": 0.8036,
-        "mrr": 0.6158
+        "mrr": 0.6265
       },
       {
         "strategy": "sentence",
         "size": 256,
         "overlap": 32,
-        "n_chunks": 195,
+        "n_chunks": 199,
         "chunks_truncated": 3,
         "truncated_share_pct": 1.5,
         "multi_chunk_docs": 49,
-        "recall@5": 0.7946,
-        "mrr": 0.6798
+        "recall@5": 0.8125,
+        "mrr": 0.6937
       }
     ]
   },
@@ -515,15 +701,15 @@
     "storage": {
       "backend": "faiss.IndexFlatIP",
       "index_type": "IndexFlatIP",
-      "n_vectors": 146
+      "n_vectors": 150
     },
     "calibration": {
       "distribution": {
         "answerable": {
           "n": 56,
-          "min": 0.7888,
-          "p05": 0.8145,
-          "p50": 0.8524,
+          "min": 0.7915,
+          "p05": 0.8157,
+          "p50": 0.8505,
           "p95": 0.8794,
           "max": 0.9047
         },
@@ -531,24 +717,24 @@
           "n": 10,
           "min": 0.769,
           "p05": 0.7771,
-          "p50": 0.8209,
+          "p50": 0.8213,
           "p95": 0.8591,
           "max": 0.8729
         }
       },
       "choice": {
-        "threshold": 0.7878,
+        "threshold": 0.7892,
         "gap_rejected": 0.2,
         "recall_kept": 1.0,
-        "baseline_median_gap": 0.8209,
-        "answerable_p05": 0.8145
+        "baseline_median_gap": 0.8213,
+        "answerable_p05": 0.8157
       },
       "raw": {
         "answerable": {
           "n": 56,
-          "min": 0.7888,
-          "p05": 0.8145,
-          "p50": 0.8524,
+          "min": 0.7915,
+          "p05": 0.8157,
+          "p50": 0.8505,
           "p95": 0.8794,
           "max": 0.9047
         },
@@ -556,47 +742,47 @@
           "n": 10,
           "min": 0.769,
           "p05": 0.7771,
-          "p50": 0.8209,
+          "p50": 0.8213,
           "p95": 0.8591,
           "max": 0.8729
         },
         "answerable_values": [
           0.8662222623825073,
-          0.8670275211334229,
+          0.8633224964141846,
           0.8487533926963806,
           0.8287672996520996,
           0.8729408383369446,
-          0.8717178106307983,
+          0.8717177510261536,
           0.8429276943206787,
           0.8384969234466553,
-          0.8637277483940125,
-          0.9046924710273743,
+          0.8637278079986572,
+          0.9046925902366638,
           0.8788014650344849,
           0.86394202709198,
           0.8639247417449951,
           0.8292402029037476,
           0.8892094492912292,
           0.8559116125106812,
-          0.8499759435653687,
-          0.8718149662017822,
+          0.8499760031700134,
+          0.8718150854110718,
           0.8227097988128662,
           0.856646716594696,
-          0.8059173822402954,
+          0.8157901763916016,
           0.8503105640411377,
           0.8458083271980286,
-          0.8364635109901428,
+          0.836463451385498,
           0.8369758129119873,
           0.843927264213562,
           0.8365812301635742,
-          0.8812046051025391,
-          0.8174042105674744,
+          0.88120436668396,
+          0.815252423286438,
           0.8476880788803101,
           0.8345826864242554,
           0.8483842611312866,
           0.857740044593811,
           0.8192005157470703,
-          0.8353939056396484,
-          0.7887546420097351,
+          0.835394024848938,
+          0.7914978861808777,
           0.7983230352401733,
           0.8506191968917847,
           0.8431439399719238,
@@ -605,9 +791,9 @@
           0.8541231751441956,
           0.86555016040802,
           0.8614609241485596,
-          0.8637697696685791,
+          0.8637698888778687,
           0.8698087930679321,
-          0.8571890592575073,
+          0.85004723072052,
           0.858450174331665,
           0.8564560413360596,
           0.8689143657684326,
@@ -621,13 +807,13 @@
         "gap_values": [
           0.7869356870651245,
           0.8168994188308716,
-          0.8176736831665039,
+          0.8184856176376343,
           0.7690435647964478,
-          0.8117592334747314,
+          0.811759352684021,
           0.8241113424301147,
-          0.8729320168495178,
+          0.8729320764541626,
           0.8421294689178467,
-          0.8403079509735107,
+          0.840307891368866,
           0.8251101970672607
         ]
       }
@@ -659,7 +845,7 @@
         {
           "title": "Удаление аккаунта",
           "category": "Аккаунт и профили",
-          "score": 0.8503
+          "score": 0.8513
         }
       ],
       "with_filter": [
@@ -697,14 +883,14 @@
       "overall": {
         "n_queries": 66,
         "n_answerable": 56,
-        "precision@5": 0.225,
+        "precision@5": 0.2214,
         "precision_ceiling@5": 0.2679,
-        "recall@5": 0.8661,
-        "mrr": 0.6238,
-        "hit_rate": 0.9464,
-        "full_coverage_rate": 0.7857,
+        "recall@5": 0.8482,
+        "mrr": 0.6241,
+        "hit_rate": 0.9286,
+        "full_coverage_rate": 0.7679,
         "empty_result_rate": 0.0,
-        "gap_max_score_mean": 0.8207
+        "gap_max_score_mean": 0.8208
       },
       "by_kind": {
         "exact": {
@@ -733,36 +919,36 @@
         },
         "semantic": {
           "n": 25,
-          "precision@5": 0.184,
-          "recall@5": 0.86,
-          "rr": 0.504,
-          "hit": 0.88,
-          "full_coverage": 0.84
+          "precision@5": 0.176,
+          "recall@5": 0.82,
+          "rr": 0.5047,
+          "hit": 0.84,
+          "full_coverage": 0.8
         }
       },
       "recall_curve": {
         "1": 0.375,
         "3": 0.6429,
-        "5": 0.8661,
-        "10": 0.9554,
+        "5": 0.8482,
+        "10": 0.9643,
         "20": 1.0
       }
     },
     "baseline_with_threshold": {
       "mode": "dense",
-      "threshold": 0.7878,
+      "threshold": 0.7892,
       "k": 5,
       "overall": {
         "n_queries": 66,
         "n_answerable": 56,
-        "precision@5": 0.2393,
+        "precision@5": 0.2214,
         "precision_ceiling@5": 0.2679,
-        "recall@5": 0.8661,
-        "mrr": 0.6238,
-        "hit_rate": 0.9464,
-        "full_coverage_rate": 0.7857,
+        "recall@5": 0.8482,
+        "mrr": 0.6241,
+        "hit_rate": 0.9286,
+        "full_coverage_rate": 0.7679,
         "empty_result_rate": 0.0303,
-        "gap_max_score_mean": 0.6651
+        "gap_max_score_mean": 0.6652
       },
       "by_kind": {
         "exact": {
@@ -791,18 +977,18 @@
         },
         "semantic": {
           "n": 25,
-          "precision@5": 0.216,
-          "recall@5": 0.86,
-          "rr": 0.504,
-          "hit": 0.88,
-          "full_coverage": 0.84
+          "precision@5": 0.176,
+          "recall@5": 0.82,
+          "rr": 0.5047,
+          "hit": 0.84,
+          "full_coverage": 0.8
         }
       },
       "recall_curve": {
         "1": 0.375,
         "3": 0.6429,
-        "5": 0.8661,
-        "10": 0.9554,
+        "5": 0.8482,
+        "10": 0.9643,
         "20": 1.0
       }
     }
@@ -811,19 +997,19 @@
     "candidates": {
       "dense": {
         "mode": "dense",
-        "threshold": 0.7878,
+        "threshold": 0.7892,
         "k": 5,
         "overall": {
           "n_queries": 66,
           "n_answerable": 56,
-          "precision@5": 0.2393,
+          "precision@5": 0.2214,
           "precision_ceiling@5": 0.2679,
-          "recall@5": 0.8661,
-          "mrr": 0.6238,
-          "hit_rate": 0.9464,
-          "full_coverage_rate": 0.7857,
+          "recall@5": 0.8482,
+          "mrr": 0.6241,
+          "hit_rate": 0.9286,
+          "full_coverage_rate": 0.7679,
           "empty_result_rate": 0.0303,
-          "gap_max_score_mean": 0.6651
+          "gap_max_score_mean": 0.6652
         },
         "by_kind": {
           "exact": {
@@ -852,36 +1038,36 @@
           },
           "semantic": {
             "n": 25,
-            "precision@5": 0.216,
-            "recall@5": 0.86,
-            "rr": 0.504,
-            "hit": 0.88,
-            "full_coverage": 0.84
+            "precision@5": 0.176,
+            "recall@5": 0.82,
+            "rr": 0.5047,
+            "hit": 0.84,
+            "full_coverage": 0.8
           }
         },
         "recall_curve": {
           "1": 0.375,
           "3": 0.6429,
-          "5": 0.8661,
-          "10": 0.9554,
+          "5": 0.8482,
+          "10": 0.9643,
           "20": 1.0
         }
       },
       "hybrid": {
         "mode": "hybrid",
-        "threshold": 0.7878,
+        "threshold": 0.7892,
         "k": 5,
         "overall": {
           "n_queries": 66,
           "n_answerable": 56,
-          "precision@5": 0.2036,
+          "precision@5": 0.2071,
           "precision_ceiling@5": 0.2679,
-          "recall@5": 0.7589,
-          "mrr": 0.636,
-          "hit_rate": 0.8214,
-          "full_coverage_rate": 0.6964,
+          "recall@5": 0.7768,
+          "mrr": 0.6396,
+          "hit_rate": 0.8393,
+          "full_coverage_rate": 0.7143,
           "empty_result_rate": 0.0,
-          "gap_max_score_mean": 0.8609
+          "gap_max_score_mean": 0.861
         },
         "by_kind": {
           "exact": {
@@ -910,36 +1096,36 @@
           },
           "semantic": {
             "n": 25,
-            "precision@5": 0.128,
-            "recall@5": 0.6,
-            "rr": 0.41,
-            "hit": 0.64,
-            "full_coverage": 0.56
+            "precision@5": 0.136,
+            "recall@5": 0.64,
+            "rr": 0.418,
+            "hit": 0.68,
+            "full_coverage": 0.6
           }
         },
         "recall_curve": {
           "1": 0.4018,
-          "3": 0.7143,
-          "5": 0.7589,
+          "3": 0.7054,
+          "5": 0.7768,
           "10": 0.9464,
           "20": 0.9911
         }
       },
       "dense+rerank": {
         "mode": "dense+rerank",
-        "threshold": 0.7878,
+        "threshold": 0.7892,
         "k": 5,
         "overall": {
           "n_queries": 66,
           "n_answerable": 56,
-          "precision@5": 0.2679,
+          "precision@5": 0.2536,
           "precision_ceiling@5": 0.2679,
           "recall@5": 0.9643,
           "mrr": 0.822,
           "hit_rate": 1.0,
           "full_coverage_rate": 0.9286,
           "empty_result_rate": 0.0303,
-          "gap_max_score_mean": 0.6623
+          "gap_max_score_mean": 0.6624
         },
         "by_kind": {
           "exact": {
@@ -968,7 +1154,7 @@
           },
           "semantic": {
             "n": 25,
-            "precision@5": 0.248,
+            "precision@5": 0.216,
             "recall@5": 1.0,
             "rr": 0.7213,
             "hit": 1.0,
@@ -986,16 +1172,16 @@
     },
     "chosen": "dense+rerank",
     "bootstrap_recall": {
-      "mean_delta": 0.0982,
-      "ci_low": 0.0268,
-      "ci_high": 0.1786,
+      "mean_delta": 0.1161,
+      "ci_low": 0.0446,
+      "ci_high": 0.1964,
       "significant": true,
       "n_pairs": 56
     },
     "latency_ms": {
-      "dense": 7.54,
-      "hybrid": 7.85,
-      "dense+rerank": 7.63
+      "dense": 10.0,
+      "hybrid": 8.45,
+      "dense+rerank": 7.87
     }
   },
   "generation": {
@@ -1011,6 +1197,8 @@
         "query": "что означает ошибка P-102",
         "answer": "Ошибка P-102 означает, что превышен лимит одновременных просмотров на аккаунте.\n\nПричины и действия:\n*   Число одновременных просмотров на аккаунте превышает лимит тарифа.\n*   Просмотр прерывается, и сообщение об ошибке появляется в плеере.\n*   Перезапустите приложение и попробуйте снова.\n*   Проверьте, что установлена последняя версия приложения и на устройстве есть свободное место.\n*   Остановите просмотр на другом устройстве: сколько экранов можно занять одновременно, указано в описании тарифов.\n*   Если лимита регулярно не хватает, перейдите на тариф с большим числом одновременных просмотров.\n*   Если ошибка повторяется, запишите её код и напишите в поддержку через чат в приложении, указав время появления ошибки.",
         "refused": false,
+        "refusal_kind": "answer",
+        "truncated": false,
         "context_titles": [
           "Ошибка P-102: превышен лимит просмотров",
           "Ошибка P-112: аккаунт заблокирован",
@@ -1024,6 +1212,8 @@
         "query": "вечером фильмы постоянно тормозят и крутится кружок загрузки, что делать",
         "answer": "Вечером фильмы могут тормозить и показывать индикатор загрузки, так как сеть провайдера и домашний Wi-Fi в это время нагружены сильнее всего.\n\nЧтобы решить проблему:\n*   Попробуйте вручную снизить качество в настройках плеера.\n*   Подключите телевизор или приставку к роутеру кабелем — это надёжнее любого Wi-Fi.\n*   Закройте на устройстве другие приложения, которые используют сеть.\n*   Проверьте реальную скорость на устройстве, где смотрите — она может быть заметно ниже тарифной.",
         "refused": false,
+        "refusal_kind": "answer",
+        "truncated": false,
         "context_titles": [
           "Фильм тормозит или прерывается",
           "Ошибки при загрузке фильмов",
@@ -1036,7 +1226,9 @@
         "kind": "multi",
         "query": "чем Стандарт отличается от Максимума и потеряю ли оплаченные дни при переходе",
         "answer": "Разница между тарифами «Стандарт» и «Максимум»:\n*   **Число одновременных просмотров:** «Стандарт» — на двух устройствах, «Максимум» — на четырёх.\n*   **Качество картинки:** «Стандарт» — до Full HD (1080p), «Максимум» — до 4K HDR.\n*   **Звук:** «Максимум» включает звук 5.1 (в «Стандарте» не указано).\n*   **Дополнительные функции:** «Максимум» включает все функции сервиса (в «Стандарте» доступно только скачивание на мобильные устройства).\n\n**Что происходит с оплаченными днями при переходе на более дешёвый тариф («Стандарт»):**\nТекущий тариф действует до конца оплаченного периода, а новый тариф («Стандарт») включится",
-        "refused": true,
+        "refused": false,
+        "refusal_kind": "answer",
+        "truncated": true,
         "context_titles": [
           "Какой тариф подойдёт именно вам",
           "Смена тарифа",
@@ -1050,6 +1242,8 @@
         "query": "есть ли подарочные сертификаты",
         "answer": "В базе знаний ответа нет",
         "refused": true,
+        "refusal_kind": "refusal",
+        "truncated": false,
         "context_titles": []
       }
     ]
@@ -1062,17 +1256,21 @@
     "baseline": {
       "overall": {
         "n_queries": 66,
-        "correctness": 0.7424,
+        "correctness": 0.7273,
         "faithfulness": 4.4545,
-        "answer_relevance": 3.9545,
+        "answer_relevance": 3.9394,
         "faithfulness_below_4": 13,
-        "relevance_below_3": 16,
-        "refusals": 11,
+        "relevance_below_3": 15,
+        "refusals": 10,
         "proper_refusals": 7,
-        "false_refusals": 4,
+        "false_refusals": 3,
+        "soft_refusals": 2,
+        "gap_soft_refusals": 1,
+        "gap_answered": 2,
+        "truncated": 13,
         "gap_correctness": 0.9,
-        "answerable_correctness": 0.7143,
-        "avg_latency_sec": 2.7762
+        "answerable_correctness": 0.6964,
+        "avg_latency_sec": 2.555
       },
       "by_kind": {
         "exact": {
@@ -1080,45 +1278,57 @@
           "correctness": 0.8667,
           "faithfulness": 5.0,
           "answer_relevance": 4.8,
-          "refusals": 0
+          "refusals": 0,
+          "soft_refusals": 0,
+          "truncated": 0
         },
         "semantic": {
           "n": 25,
           "correctness": 0.64,
           "faithfulness": 4.16,
-          "answer_relevance": 4.2,
-          "refusals": 2
+          "answer_relevance": 4.16,
+          "refusals": 2,
+          "soft_refusals": 0,
+          "truncated": 9
         },
         "multi": {
           "n": 16,
-          "correctness": 0.6875,
+          "correctness": 0.625,
           "faithfulness": 4.3125,
           "answer_relevance": 3.875,
-          "refusals": 2
+          "refusals": 1,
+          "soft_refusals": 1,
+          "truncated": 4
         },
         "gap": {
           "n": 10,
           "correctness": 0.9,
           "faithfulness": 4.6,
           "answer_relevance": 2.2,
-          "refusals": 7
+          "refusals": 7,
+          "soft_refusals": 1,
+          "truncated": 0
         }
       }
     },
     "final": {
       "overall": {
         "n_queries": 66,
-        "correctness": 0.8333,
-        "faithfulness": 4.3485,
-        "answer_relevance": 4.1364,
-        "faithfulness_below_4": 15,
-        "relevance_below_3": 10,
-        "refusals": 8,
+        "correctness": 0.8485,
+        "faithfulness": 4.4697,
+        "answer_relevance": 4.2424,
+        "faithfulness_below_4": 13,
+        "relevance_below_3": 9,
+        "refusals": 7,
         "proper_refusals": 7,
-        "false_refusals": 1,
+        "false_refusals": 0,
+        "soft_refusals": 1,
+        "gap_soft_refusals": 1,
+        "gap_answered": 2,
+        "truncated": 17,
         "gap_correctness": 1.0,
-        "answerable_correctness": 0.8036,
-        "avg_latency_sec": 2.762
+        "answerable_correctness": 0.8214,
+        "avg_latency_sec": 2.7818
       },
       "by_kind": {
         "exact": {
@@ -1126,45 +1336,57 @@
           "correctness": 0.8667,
           "faithfulness": 4.9333,
           "answer_relevance": 5.0,
-          "refusals": 0
+          "refusals": 0,
+          "soft_refusals": 0,
+          "truncated": 0
         },
         "semantic": {
           "n": 25,
-          "correctness": 0.8,
-          "faithfulness": 4.44,
+          "correctness": 0.84,
+          "faithfulness": 4.52,
           "answer_relevance": 4.52,
-          "refusals": 0
+          "refusals": 0,
+          "soft_refusals": 0,
+          "truncated": 10
         },
         "multi": {
           "n": 16,
           "correctness": 0.75,
-          "faithfulness": 3.4375,
-          "answer_relevance": 4.125,
-          "refusals": 1
+          "faithfulness": 3.625,
+          "answer_relevance": 4.375,
+          "refusals": 0,
+          "soft_refusals": 0,
+          "truncated": 7
         },
         "gap": {
           "n": 10,
           "correctness": 1.0,
-          "faithfulness": 4.7,
-          "answer_relevance": 1.9,
-          "refusals": 7
+          "faithfulness": 5.0,
+          "answer_relevance": 2.2,
+          "refusals": 7,
+          "soft_refusals": 1,
+          "truncated": 0
         }
       }
     },
     "gold_context": {
       "overall": {
         "n_queries": 66,
-        "correctness": 0.8939,
+        "correctness": 0.8636,
         "faithfulness": 4.697,
-        "answer_relevance": 4.1667,
+        "answer_relevance": 4.1515,
         "faithfulness_below_4": 7,
         "relevance_below_3": 13,
-        "refusals": 13,
+        "refusals": 11,
         "proper_refusals": 10,
-        "false_refusals": 3,
+        "false_refusals": 1,
+        "soft_refusals": 0,
+        "gap_soft_refusals": 0,
+        "gap_answered": 0,
+        "truncated": 8,
         "gap_correctness": 1.0,
-        "answerable_correctness": 0.875,
-        "avg_latency_sec": 1.8899
+        "answerable_correctness": 0.8393,
+        "avg_latency_sec": 1.7025
       },
       "by_kind": {
         "exact": {
@@ -1172,41 +1394,49 @@
           "correctness": 0.9333,
           "faithfulness": 5.0,
           "answer_relevance": 4.8667,
-          "refusals": 0
+          "refusals": 0,
+          "soft_refusals": 0,
+          "truncated": 0
         },
         "semantic": {
           "n": 25,
-          "correctness": 0.88,
+          "correctness": 0.84,
           "faithfulness": 4.68,
-          "answer_relevance": 4.68,
-          "refusals": 2
+          "answer_relevance": 4.64,
+          "refusals": 1,
+          "soft_refusals": 0,
+          "truncated": 4
         },
         "multi": {
           "n": 16,
-          "correctness": 0.8125,
+          "correctness": 0.75,
           "faithfulness": 4.25,
           "answer_relevance": 4.6875,
-          "refusals": 1
+          "refusals": 0,
+          "soft_refusals": 0,
+          "truncated": 4
         },
         "gap": {
           "n": 10,
           "correctness": 1.0,
           "faithfulness": 5.0,
           "answer_relevance": 1.0,
-          "refusals": 10
+          "refusals": 10,
+          "soft_refusals": 0,
+          "truncated": 0
         }
       }
     },
     "correctness_bootstrap": {
-      "mean_delta": 0.0909,
-      "ci_low": -0.0152,
-      "ci_high": 0.197,
-      "significant": false,
+      "mean_delta": 0.1212,
+      "ci_low": 0.0152,
+      "ci_high": 0.2273,
+      "significant": true,
       "n_pairs": 66
     },
     "swaps": {
-      "fixed": 10,
-      "broken": 4
+      "fixed": 11,
+      "broken": 3
     },
     "worst": [
       {
@@ -1215,6 +1445,8 @@
         "gold": "после смены пароля входы сохраняются, поэтому стоит нажать «Выйти на всех устройствах» в разделе «Безопасность»",
         "answer": "После смены пароля вам необходимо нажать кнопку «Выйти на всех устройствах» в разделе «Безопасность» аккаунта. После этого все устройства, где был выполнен вход, разлогинятся в течение нескольких минут, и на каждом потребуется войти заново. Привязка устройств при этом сохраняется, выход не отвязывает их от аккаунта.",
         "refused": false,
+        "refusal_kind": "answer",
+        "truncated": false,
         "in_base": true,
         "faithfulness": 5.0,
         "faithfulness_reason": "Утверждения полностью соответствуют предоставленному тексту, где описаны действия после смены пароля, механизм разлогина устройств и сохранение привязки.",
@@ -1222,7 +1454,7 @@
         "relevance_reason": "Ответ полностью соответствует вопросу. Он прямо указывает на действие, которое необходимо предпринять (нажать кнопку выхода на всех устройствах), объясняет последствия этого действия (разлогинирование) и уточняет важные детали (сохранение привязки). Информация предоставлена исчерпывающе для решения поставленной задачи.",
         "correctness": 0.0,
         "correctness_reason": "0",
-        "latency_sec": 2.3703,
+        "latency_sec": 2.453,
         "n_context": 5,
         "context_titles": [
           "Что делать при подозрении на взлом",
@@ -1230,6 +1462,13 @@
           "Уведомления о входе в аккаунт",
           "Способы входа в аккаунт",
           "Привязанные устройства и их лимит"
+        ],
+        "context_doc_ids": [
+          173,
+          9,
+          41,
+          117,
+          166
         ],
         "recall@5": 0.5,
         "precision@5": 0.2,
@@ -1243,21 +1482,30 @@
         "gold": "нет, из консолей поддерживаются только PlayStation 5 и Xbox Series",
         "answer": "Нет, приложения «Фильмоскоп» для Nintendo Switch нет, и его выпуск пока не планируется.",
         "refused": false,
+        "refusal_kind": "answer",
+        "truncated": false,
         "in_base": true,
         "faithfulness": 5.0,
-        "faithfulness_reason": "Утверждение полностью соответствует информации в фрагментах, где прямо указано отсутствие приложения для Nintendo Switch и отсутствие планов на его выпуск.",
+        "faithfulness_reason": "Утверждение полностью соответствует информации в фрагменте, где прямо указано отсутствие приложения для Nintendo Switch и отсутствие планов на его выпуск.",
         "relevance": 5.0,
         "relevance_reason": "Ответ прямо и однозначно подтверждает отсутствие приложения для Nintendo Switch, что полностью соответствует вопросу пользователя.",
         "correctness": 0.0,
         "correctness_reason": "0",
-        "latency_sec": 1.0008,
+        "latency_sec": 1.1323,
         "n_context": 5,
         "context_titles": [
           "Игровые консоли",
           "Игры и кино на одной консоли",
-          "На каких устройствах работает «Фильмоскоп»",
           "Поддерживаемые устройства",
-          "Киноклуб «Фильмоскопа»"
+          "Киноклуб «Фильмоскопа»",
+          "Синхронизация между устройствами"
+        ],
+        "context_doc_ids": [
+          133,
+          150,
+          86,
+          174,
+          1
         ],
         "recall@5": 1.0,
         "precision@5": 0.2,
@@ -1271,6 +1519,8 @@
         "gold": "нажать «Забыли пароль?» на экране входа; ссылка придёт на почту, код — в СМС",
         "answer": "Если пароль не подходит, проверьте следующие моменты:\n*   **Опечатки и регистр:** Адрес почты и номер телефона вводятся целиком и без пробелов. Пароль чувствителен к регистру (буквы заглавные или строчные). Проверьте раскладку клавиатуры и включен ли Caps Lock.\n*   **Старый пароль:** Если вы меняли пароль на другом устройстве, браузер или менеджер паролей может подставлять старое значение. Введите его вручную, а не выбирайте из списка.\n*   **Лишний пробел:** Приложение не показывает лишний пробел в конце строки, но в аккаунт с ним не пускает. Убедитесь, что его нет.\n\nЕсли пароль не подходит ни в одном варианте, дело не в опечатке — порядок восстановления описан в отдельном разделе справки.",
         "refused": false,
+        "refusal_kind": "answer",
+        "truncated": false,
         "in_base": true,
         "faithfulness": 5.0,
         "faithfulness_reason": "Ответ полностью соответствует предоставленным фрагментам, включая все перечисленные причины (опечатки, регистр, сохранённый пароль, скрытые пробелы) и итоговое действие.",
@@ -1278,7 +1528,7 @@
         "relevance_reason": "Ответ содержит прямые и полные инструкции по проверке основных причин ошибки входа (опечатки, регистр, лишние пробелы, подстановка старого пароля). В конце ответ корректно перенаправляет пользователя к разделу восстановления аккаунта, что является логичным завершением проблемы, когда локальные проверки не дали результата. Ответ полностью закрывает вопрос пользователя.",
         "correctness": 0.0,
         "correctness_reason": "0",
-        "latency_sec": 4.0012,
+        "latency_sec": 4.0925,
         "n_context": 5,
         "context_titles": [
           "Почему не удаётся войти в аккаунт",
@@ -1287,37 +1537,16 @@
           "Выход со всех устройств",
           "Ошибка P-112: аккаунт заблокирован"
         ],
-        "recall@5": 1.0,
-        "precision@5": 0.2,
-        "rr": 0.3333,
-        "full_coverage": true,
-        "diagnosis": "контекст верный, но ответ не передаёт факт: чанкинг/данные"
-      },
-      {
-        "query": "карта не проходит при оплате, хотя деньги на ней есть",
-        "kind": "semantic",
-        "gold": "проверить лимиты на интернет-платежи, срок действия карты и поддержку банком; попробовать другой способ оплаты",
-        "answer": "Если карта не проходит при оплате, хотя на ней есть деньги, возможно, по следующим причинам:\n\n*   **Лимиты на интернет-платежи:** Проверьте, не превышен ли лимит на интернет-платежи.\n*   **Срок действия карты:** Проверьте, не истёк ли срок действия карты.\n*   **Блокировка банком:** Банк мог заблокировать платёж. Иногда достаточно подтвердить операцию в приложении банка.\n*   **Правила банка:** У банков есть собственные правила для операций в интернете, такие как суточные ограничения, запрет на автоматические списания или настройки для оплаты на сайтах. Эти правила живут в приложении банка.\n*   **Антифрод:** Если операция выглядит для банка непривычно, её могут отклонить до выяснения. Такие отказы разовые и к состоянию счёта отношения не имеют.\n*   **3-D Secure:** Банк",
-        "refused": false,
-        "in_base": true,
-        "faithfulness": 5.0,
-        "faithfulness_reason": "Ответ содержит все ключевые факты из фрагментов, включая причины отказа (лимиты, срок действия, блокировка, правила банка, антифрод, 3-D Secure) и соответствующие рекомендации, без добавления выдуманных деталей или искажения информации.",
-        "relevance": 3.0,
-        "relevance_reason": "Ответ содержит список возможных причин (лимиты, срок действия, блокировка, правила банка, антифрод), что частично отвечает на вопрос. Однако ответ обрывается посередине пункта '3-D Secure' без завершения мысли, что делает информацию неполной и затрудняет понимание. Это соответствует уровню 3 (закрыта только часть вопроса) или 2 (нет полного ответа), но учитывая наличие конкретных шагов для решения проблемы, лучше оценить как 3 с существенным недостатком в завершении.",
-        "correctness": 0.0,
-        "correctness_reason": "0",
-        "latency_sec": 4.2328,
-        "n_context": 5,
-        "context_titles": [
-          "Что делать, если оплата не прошла",
-          "Почему банк отклоняет платёж",
-          "Как изменить способ оплаты",
-          "Валюта подписки и оплата из-за рубежа",
-          "Финансовые вопросы: куда обратиться"
+        "context_doc_ids": [
+          72,
+          173,
+          55,
+          9,
+          165
         ],
         "recall@5": 1.0,
         "precision@5": 0.2,
-        "rr": 1.0,
+        "rr": 0.3333,
         "full_coverage": true,
         "diagnosis": "контекст верный, но ответ не передаёт факт: чанкинг/данные"
       },
@@ -1327,6 +1556,8 @@
         "gold": "устройство не поддерживает DRM; помогает обновление прошивки, иначе нужно другое устройство",
         "answer": "Ошибка «защита содержимого» возникает, когда фильм передаётся в зашифрованном виде, а устройство не может его расшифровать. Это условие правообладателей: без защиты студии не отдают картины в подписку. Защита реализована в железе устройства и системе, а не в приложении, поэтому установка более свежей версии приложения ничего не меняет.\n\nЕсли фильм не запускается и плеер показывает сообщение про защиту содержимого, нужно разбираться по коду ошибки. В справке об ошибках воспроизведения для каждого кода описан свой порядок действий.\n\nТакже важно учитывать, что требования у правообладателей разные, и для потоков высокого качества условия строже, чем для обычных. Поэтому один и тот же телевизор с одним и тем же приложением может показывать одно и не показывать другое. Отвечает за защиту производитель устройства: возможности меняются вместе с системными обновлениями, а когда поддержка модели закан",
         "refused": false,
+        "refusal_kind": "answer",
+        "truncated": true,
         "in_base": true,
         "faithfulness": 5.0,
         "faithfulness_reason": "Ответ полностью соответствует предоставленным фрагментам, так как все утверждения и детали из него напрямую извлечены из текста без искажений или добавления внешней информации.",
@@ -1334,7 +1565,7 @@
         "relevance_reason": "Ответ содержит прямое объяснение причины ошибки (зашифрованный контент, аппаратная защита) и дает направление для решения (проверка кода ошибки, учет требований правообладателей). Однако ответ обрывается в середине предложения ('...когда поддержка модели закан'), что делает его неполным и не закрывает вопрос полностью, хотя основная суть передана.",
         "correctness": 0.0,
         "correctness_reason": "0",
-        "latency_sec": 4.0668,
+        "latency_sec": 4.1618,
         "n_context": 5,
         "context_titles": [
           "Защита контента: зачем она нужна",
@@ -1342,6 +1573,13 @@
           "Приложение вылетает на телевизоре",
           "Чёрный экран при воспроизведении",
           "Почему появляются ошибки плеера"
+        ],
+        "context_doc_ids": [
+          40,
+          138,
+          176,
+          125,
+          15
         ],
         "recall@5": 1.0,
         "precision@5": 0.2,
@@ -1353,25 +1591,67 @@
         "query": "не помню название, помню только актёра",
         "kind": "semantic",
         "gold": "искать по имени актёра и сортировать результаты по году выхода; поиск понимает опечатки и запросы на английском",
-        "answer": "Если точное название не помнится, ищите по актёру или жанру и сортируйте результаты по году выхода.",
+        "answer": "Если точное название не помнится, ищите по актеру.",
         "refused": false,
+        "refusal_kind": "answer",
+        "truncated": false,
         "in_base": true,
         "faithfulness": 5.0,
-        "faithfulness_reason": "Утверждение полностью соответствует тексту фрагмента, где прямо указано, что если точное название не помнится, следует искать по актёру или жанру и сортировать результаты по году выхода.",
-        "relevance": 2.0,
-        "relevance_reason": "Ответ не содержит информации, которая могла бы помочь пользователю найти название произведения по имени актёра. Он лишь предлагает алгоритм поиска, но не даёт конкретных рекомендаций, примеров или методов, как именно использовать актёра для поиска (например, поиск по базе данных фильмов, использование поисковых запросов с именем актёра и т.д.). Пользователь получил инструкцию, а не решение проблемы.",
+        "faithfulness_reason": "Утверждение полностью соответствует фрагменту, где прямо указано, что если точное название не помнится, следует искать по актеру.",
+        "relevance": 1.0,
+        "relevance_reason": "Ответ не содержит никакой информации, которая могла бы помочь пользователю найти название произведения по имени актера. Фраза 'Если точное название не помнится, ищите по актеру' является тавтологией и не предлагает конкретных действий, ресурсов или методов поиска, что делает ответ бесполезным для решения поставленной задачи.",
         "correctness": 0.0,
         "correctness_reason": "0",
-        "latency_sec": 0.6964,
+        "latency_sec": 0.5059,
         "n_context": 1,
         "context_titles": [
           "Поиск по каталогу"
         ],
+        "context_doc_ids": [
+          158
+        ],
         "recall@5": 1.0,
-        "precision@5": 1.0,
+        "precision@5": 0.2,
         "rr": 1.0,
         "full_coverage": true,
         "diagnosis": "ошибка генерации: нерелевантный ответ или ложный отказ"
+      },
+      {
+        "query": "хочу годовую подписку — в чём выгода и как её потом отменить",
+        "kind": "multi",
+        "gold": "год стоит как 10 месяцев; отменить можно в любой момент, доступ сохранится до конца оплаченного года",
+        "answer": "**Выгода годовой подписки:**\n*   Стоимость составляет 12 месяцев по цене 10 (два месяца в подарок по сравнению с помесячной оплатой).\n*   Оплата списывается одним платежом при оформлении.\n*   Содержимое тарифа (число одновременных просмотров, максимальное качество, доступ к скачиванию) не меняется по сравнению с помесячной подпиской.\n\n**Как отменить годовую подписку:**\n*   Отмена оформляется в разделе «Подписка» настроек аккаунта (там же, где подключалась оплата).\n*   Правила возврата последнего платежа не отличаются от помесячных: его можно оформить в течение 10 дней после списания, если за это время вы не запускали просмотр.\n*   Деньги за неиспользованные дни при отмене не возвращаются.\n*   Дата, до которой оплачен год, видна в настройках подписки.\n*",
+        "refused": false,
+        "refusal_kind": "answer",
+        "truncated": true,
+        "in_base": true,
+        "faithfulness": 5.0,
+        "faithfulness_reason": "Все утверждения в ответе точно соответствуют предоставленным фрагментам без добавления внешних фактов или искажений.",
+        "relevance": 5.0,
+        "relevance_reason": "Ответ полностью покрывает обе части вопроса: четко описывает выгоды годовой подписки (цена, оплата, условия тарифа) и дает пошаговую инструкцию по отмене, включая важные нюансы (возврат денег, дата окончания). Информация релевантна и достаточна.",
+        "correctness": 0.0,
+        "correctness_reason": "0",
+        "latency_sec": 4.7577,
+        "n_context": 5,
+        "context_titles": [
+          "Годовая подписка",
+          "Отмена подписки и возврат средств",
+          "Пробный период",
+          "Смена тарифа",
+          "Финансовые вопросы: куда обратиться"
+        ],
+        "context_doc_ids": [
+          162,
+          64,
+          155,
+          128,
+          5
+        ],
+        "recall@5": 1.0,
+        "precision@5": 0.4,
+        "rr": 1.0,
+        "full_coverage": true,
+        "diagnosis": "контекст верный, но ответ не передаёт факт: чанкинг/данные"
       },
       {
         "query": "как подключить саундбар по HDMI ARC",
@@ -1379,6 +1659,8 @@
         "gold": "подключить по HDMI ARC или оптическому кабелю; звук 5.1 доступен на тарифе «Максимум»",
         "answer": "Для подключения саундбара по HDMI ARC нужно выполнить следующие действия:\n\n*   Подключите саундбар к телевизору по HDMI-кабелю.\n*   В настройках звука телевизора выберите вывод на подключённое устройство.\n*   Отключите встроенные динамики телевизора в настройках.",
         "refused": false,
+        "refusal_kind": "answer",
+        "truncated": false,
         "in_base": true,
         "faithfulness": 4.0,
         "faithfulness_reason": "Утверждения о выборе вывода на подключенное устройство и отключении встроенных динамиков соответствуют тексту, однако упоминание HDMI ARC является неточным обобщением, так как в фрагменте указаны только HDMI ARC и оптический кабель, без прямого указания ARC как обязательного или единственного способа для саундбаров.",
@@ -1386,7 +1668,7 @@
         "relevance_reason": "Ответ содержит прямые и полные инструкции по подключению саундбара через HDMI ARC, включая выбор режима вывода звука и отключение встроенных динамиков телевизора. Информация полностью соответствует вопросу.",
         "correctness": 0.0,
         "correctness_reason": "0",
-        "latency_sec": 2.0747,
+        "latency_sec": 2.1288,
         "n_context": 5,
         "context_titles": [
           "Объёмный звук 5.1",
@@ -1394,6 +1676,13 @@
           "Чёрный экран при воспроизведении",
           "Внешняя акустика и телевизор",
           "Нет звука или звук отстаёт"
+        ],
+        "context_doc_ids": [
+          22,
+          69,
+          125,
+          50,
+          112
         ],
         "recall@5": 1.0,
         "precision@5": 0.2,
@@ -1407,6 +1696,8 @@
         "gold": "30 дней, чтобы начать, и 48 часов на досмотр после запуска; оплата подтверждается ПИН-кодом, если он установлен",
         "answer": "Новинка появляется в разделе «Прокат» за отдельную плату. После оплаты у вас есть 30 дней, чтобы начать просмотр, и 48 часов на досмотр после первого запуска.\n\nБанк может запросить подтверждение оплаты кодом (протокол 3-D Secure) по требованию банка-эмитента. Сервис «Фильмоскоп» не видит этот код и не может его подтвердить.",
         "refused": false,
+        "refusal_kind": "answer",
+        "truncated": false,
         "in_base": true,
         "faithfulness": 2.0,
         "faithfulness_reason": "Ответ содержит утверждение о 30 днях аренды и 48 часах досмотра, которое относится к аренде фильмов, а не к новинкам в разделе «Прокат», что противоречит фрагментам.",
@@ -1414,7 +1705,7 @@
         "relevance_reason": "Ответ содержит информацию о сроках доступа к новинке (30 дней просмотра, 48 часов досмотра), что частично отвечает на вопрос 'сколько она у меня будет'. Однако он полностью игнорирует вторую часть вопроса 'зачем спрашивают код', объясняя только работу банка, но не связывая это с пользователем или сервисом 'Фильмоскоп' в контексте запроса. Таким образом, закрыта только часть вопроса.",
         "correctness": 0.0,
         "correctness_reason": "0",
-        "latency_sec": 2.4865,
+        "latency_sec": 2.5794,
         "n_context": 5,
         "context_titles": [
           "Часто задаваемые вопросы об оплате",
@@ -1422,6 +1713,13 @@
           "Прокат и новинки",
           "Почему банк отклоняет платёж",
           "Промокоды"
+        ],
+        "context_doc_ids": [
+          116,
+          73,
+          141,
+          35,
+          0
         ],
         "recall@5": 0.5,
         "precision@5": 0.2,
@@ -1431,14 +1729,90 @@
       }
     ],
     "diagnosis_counts": {
-      "наблюдаемой проблемы нет": 33,
-      "ошибка генерации: галлюцинация при полном контексте": 13,
+      "наблюдаемой проблемы нет": 34,
+      "ошибка генерации: галлюцинация при полном контексте": 12,
       "пробел в данных, отказ уместен": 7,
       "контекст верный, но ответ не передаёт факт: чанкинг/данные": 5,
       "неполный retrieval; метрики генерации не заметили ошибку": 3,
-      "пробел в данных + ошибка генерации": 3,
+      "пробел в данных + ошибка генерации": 2,
       "ошибка генерации: нерелевантный ответ или ложный отказ": 1,
-      "неполный retrieval + галлюцинация генератора": 1
+      "неполный retrieval + галлюцинация генератора": 1,
+      "пробел в данных, отказ без согласованной фразы": 1
+    },
+    "max_tokens_experiment": {
+      "enabled": true,
+      "limits": [
+        200,
+        512
+      ],
+      "final": {
+        "200": {
+          "correctness": 0.8485,
+          "answerable_correctness": 0.8214,
+          "faithfulness": 4.4697,
+          "answer_relevance": 4.2424,
+          "truncated": 17,
+          "proper_refusals": 7,
+          "soft_refusals": 1,
+          "avg_answer_chars": 399.0
+        },
+        "512": {
+          "correctness": 0.8636,
+          "answerable_correctness": 0.8393,
+          "faithfulness": 4.5606,
+          "answer_relevance": 4.4545,
+          "truncated": 1,
+          "proper_refusals": 7,
+          "soft_refusals": 1,
+          "avg_answer_chars": 472.0
+        },
+        "bootstrap": {
+          "mean_delta": 0.0152,
+          "ci_low": 0.0,
+          "ci_high": 0.0455,
+          "significant": false,
+          "n_pairs": 66
+        },
+        "swaps": {
+          "fixed": 1,
+          "broken": 0
+        },
+        "fixed_truncated": 1
+      },
+      "gold_context": {
+        "200": {
+          "correctness": 0.8636,
+          "answerable_correctness": 0.8393,
+          "faithfulness": 4.697,
+          "answer_relevance": 4.1515,
+          "truncated": 8,
+          "proper_refusals": 10,
+          "soft_refusals": 0,
+          "avg_answer_chars": 305.3
+        },
+        "512": {
+          "correctness": 0.8636,
+          "answerable_correctness": 0.8393,
+          "faithfulness": 4.8182,
+          "answer_relevance": 4.2273,
+          "truncated": 0,
+          "proper_refusals": 10,
+          "soft_refusals": 0,
+          "avg_answer_chars": 364.8
+        },
+        "bootstrap": {
+          "mean_delta": 0.0,
+          "ci_low": -0.0455,
+          "ci_high": 0.0455,
+          "significant": false,
+          "n_pairs": 66
+        },
+        "swaps": {
+          "fixed": 1,
+          "broken": 1
+        },
+        "fixed_truncated": 1
+      }
     }
   },
   "verdict": {
@@ -1447,9 +1821,9 @@
       "correctness": 0.9
     },
     "actual": {
-      "recall_at_5_baseline": 0.8661,
+      "recall_at_5_baseline": 0.8482,
       "recall_at_5_final": 0.9643,
-      "correctness": 0.8333,
+      "correctness": 0.8485,
       "proper_refusals": "7/10"
     },
     "recall_target_met": true,
@@ -1464,7 +1838,7 @@
       "chunk_overlap": 50,
       "embed_model": "intfloat/multilingual-e5-base",
       "top_k": 5,
-      "threshold": 0.7878,
+      "threshold": 0.7892,
       "retrieval_mode": "dense+rerank",
       "seed": 42,
       "llm_mode": "api",
@@ -1473,14 +1847,14 @@
     "environment": {
       "python": "3.10.12",
       "platform": "Linux-5.15.0-177-generic-x86_64-with-glibc2.35",
-      "timestamp": "2026-12-06T09:41:18+0000",
+      "timestamp": "2026-12-10T10:29:56+0000",
       "numpy": "2.2.6",
       "torch": "2.5.1+cu121",
       "sentence_transformers": "3.4.1",
-      "faiss": "1.16.0"
+      "faiss": "1.16.1"
     },
-    "elapsed_sec": 1296.08,
-    "n_chunks": 146,
+    "elapsed_sec": 3331.6,
+    "n_chunks": 150,
     "n_docs": 150,
     "index_backend": "faiss.IndexFlatIP"
   }

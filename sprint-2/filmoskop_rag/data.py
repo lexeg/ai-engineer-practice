@@ -9,13 +9,14 @@
     * HTML-разметка снимается вместе с шаблонной разметкой страницы
       (boilerplate): меню, хлебные крошки, cookie-баннер, футер — иначе она
       попадает в чанки и в ответы;
-    * некорректная кодировка (mojibake: UTF-8, прочитанный как cp1251)
-      восстанавливается посимвольно, чтобы не потерять эмодзи и латиницу;
+    * некорректная кодировка (mojibake: UTF-8, прочитанный как latin-1 или
+      cp1251) восстанавливается посимвольно, чтобы не потерять эмодзи и латиницу;
     * переносы слов дефисом через перевод строки склеиваются: «требуетс-\\nя»
       превращается в «требуется»;
-    * внутренние документы и обрезки без буквенного текста выбрасываются;
+    * внутренние документы, служебные страницы, обрывки без связного текста и
+      устаревшие (архивные) статьи выбрасываются;
     * почти-дубли не удаляются, а сводятся в alias-группы: разметка ссылается
-      на разные ``doc_id``, и удаление одного из пары сломало бы recall.
+      то на одну, то на другую статью пары, и удаление дубля сломало бы recall.
 """
 
 from __future__ import annotations
@@ -60,6 +61,25 @@ MOJIBAKE_CHARS = re.compile(r"[ÐÑ]")
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b\ufeff]")
 HYPHEN_BREAK_RE = re.compile(r"(?<=[A-Za-zА-Яа-яЁё])-\s*\n\s*(?=[A-Za-zА-Яа-яЁё])")
 
+# Латинские символы, которые в корпусе встречаются как двойники кириллицы.
+# Заменяются только для сравнения дублей, исходный текст не меняется.
+CONFUSABLES = str.maketrans(
+    {
+        "a": "а",
+        "b": "в",
+        "c": "с",
+        "e": "е",
+        "h": "н",
+        "k": "к",
+        "m": "м",
+        "o": "о",
+        "p": "р",
+        "t": "т",
+        "x": "х",
+        "y": "у",
+    }
+)
+
 
 @dataclass
 class Document:
@@ -87,8 +107,10 @@ def _demojibake_with(codec: str, text: str) -> str:
 
     Почему не ``text.encode(codec).decode("utf-8")`` одной строкой: в тексте
     есть эмодзи и редкие символы, которых нет в однобайтовой кодировке, и
-    строгий ``encode`` падает на всей строке. Здесь кодируем по символу,
-    накапливаем байты и декодируем на границе — ни один символ не теряется.
+    строгий ``encode`` падает на всей строке. Здесь кодируем по символу и
+    накапливаем байты; символ, которого нет в кодировке, оставляем как есть,
+    а накопленные байты перед ним декодируем (неполные последовательности
+    отбрасываются).
     """
     out: list[str] = []
     buf = bytearray()
@@ -315,13 +337,14 @@ def _char_stats(values: Iterable[int]) -> dict:
 
 
 def audit_corpus(docs: list[dict], count_tokens_fn: Callable[[str], int] = count_tokens) -> dict:
-    """Посчитать эвристики качества данных: «было» или «стало».
+    """Посчитать эвристики качества данных — для сырого или очищенного корпуса.
 
-    Набор признаков — ровно то, что просит задание и урок: доля мусорных
-    символов, остатки разметки, подозрительные длины, дубли. Дополнительно
-    считаем кодировку, невидимые символы и переносы — они нашлись в корпусе
-    и без них «мусор» был бы недоучтён. Тот же набор прогоняется дважды
-    (до и после очистки), поэтому отчёт честно показывает эффект.
+    Признаки те, что просит задание: доля мусорных символов, остатки разметки,
+    подозрительные длины, повторы (здесь — повторяющиеся абзацы внутри статьи;
+    дубли между статьями ищет ``find_duplicate_groups``). Плюс кодировка,
+    невидимые символы и переносы: они нашлись в корпусе, и без них мусор был
+    бы недоучтён. Функция одна и та же до и после очистки, поэтому разница
+    «было → стало» показывает именно эффект очистки.
     """
     n = len(docs)
     raw_texts = [d["raw"] for d in docs]
@@ -376,25 +399,111 @@ def _counter(values: Iterable[str]) -> dict:
 # --- Сборка корпуса -----------------------------------------------------------
 
 
+def _normalize_for_dedup(text: str) -> str:
+    """Нормализовать текст для сравнения дублей, не меняя текст документа.
+
+    В корпусе встречаются гомоглифы: в одном из дублей латинские ``c``, ``e``,
+    ``o``, ``p``, ``a`` стоят вместо кириллических. Визуально тексты совпадают,
+    но Jaccard по словам почти нулевой. Для сравнения заменяем латинские
+    двойники кириллицей, убираем пунктуацию и лишние пробелы.
+    """
+    normalized = unicodedata.normalize("NFKC", text).lower().replace("ё", "е")
+    normalized = normalized.translate(CONFUSABLES)
+    normalized = re.sub(r"[^\w\s]", " ", normalized)
+    return re.sub(r"\s+", " ", normalized).strip()
+
+
 def _shingles(text: str, size: int = 5) -> set[str]:
-    words = re.findall(r"\w{4,}", text.lower())
+    words = [word for word in _normalize_for_dedup(text).split() if len(word) >= 4]
     if len(words) < size:
         return set(words)
     return {" ".join(words[i : i + size]) for i in range(len(words) - size + 1)}
 
 
+def _sentence_key(sentence: str) -> str:
+    """Ключ предложения для слияния дублей: без пунктуации и гомоглифов."""
+    return re.sub(r"\s+", " ", _normalize_for_dedup(sentence)).strip()
+
+
+def _merge_alias_texts(docs: list[Document], aliases: dict[int, int]) -> None:
+    """Объединить тексты статей одной alias-группы, не потеряв ни одного факта.
+
+    Дубли часто совпадают не полностью: у одной статьи может быть предложение,
+    которого нет в другой. Поэтому собираем все предложения группы, повторы
+    (в том числе с латинскими двойниками букв) отбрасываем по нормализованному
+    ключу, а результат записываем в каждую статью группы.
+    """
+    groups: dict[int, list[Document]] = {}
+    for doc in docs:
+        if doc.flags.get("dropped"):
+            continue
+        groups.setdefault(aliases.get(doc.doc_id, doc.doc_id), []).append(doc)
+
+    for canonical_id, group in groups.items():
+        if len(group) < 2:
+            continue
+        canonical = next((doc for doc in group if doc.doc_id == canonical_id), group[0])
+        seen: set[str] = set()
+        merged: list[str] = []
+        member_keys: dict[int, set[str]] = {}
+        for doc in group:
+            member_keys[doc.doc_id] = set()
+            for sentence in re.split(r"(?<=[.!?…])\s+", doc.text):
+                sentence = sentence.strip()
+                key = _sentence_key(sentence)
+                if not key:
+                    continue
+                member_keys[doc.doc_id].add(key)
+                if key in seen:
+                    continue
+                seen.add(key)
+                merged.append(sentence)
+        merged_text = " ".join(merged)
+        merged_keys = {_sentence_key(sentence) for sentence in merged}
+        # Сводка для отчёта: сколько предложений было у каждой статьи, сколько
+        # из них есть только у неё и сколько дошло до объединённого текста.
+        canonical.flags["alias_merge"] = {
+            "canonical": canonical.doc_id,
+            "merged_sentences": len(merged),
+            "merged_chars": len(merged_text),
+            "members": [
+                {
+                    "doc_id": doc.doc_id,
+                    "title": doc.title,
+                    "chars_before": len(doc.text),
+                    "sentences": len(member_keys[doc.doc_id]),
+                    "unique_sentences": len(
+                        member_keys[doc.doc_id].difference(
+                            *(keys for doc_id, keys in member_keys.items() if doc_id != doc.doc_id)
+                        )
+                    ),
+                    "kept": len(member_keys[doc.doc_id] & merged_keys),
+                }
+                for doc in group
+            ],
+        }
+        for doc in group:
+            # Все alias-документы получают объединённый текст: в индекс можно
+            # класть любой из них, факты не потеряются, а retrieval схлопнет
+            # группу в один слот по alias_group.
+            doc.text = merged_text
+            if doc.doc_id != canonical.doc_id:
+                doc.flags["merged_into"] = canonical.doc_id
+
+
 def find_duplicate_groups(docs: list[Document], threshold: float = 0.8) -> dict[int, int]:
     """Свести почти-дубли в группы и вернуть отображение doc_id -> канонический doc_id.
 
-    Разметка запросов ссылается на разделы, поэтому дубли нельзя просто удалить:
-    вместо этого чанки строятся по канону, а при оценке alias-группа считается
+    Удалять дубль нельзя: разметка запросов ссылается то на одну статью пары,
+    то на другую — например, на 175 «Трансляция через Chromecast и AirPlay», а
+    не на канон 77. Если удалить статью, на которую ссылается разметка, recall
+    упадёт. Поэтому статьи группы получают общий текст (``_merge_alias_texts``),
+    поиск оставляет в выдаче одну статью от группы, а метрики считают группу
     одним разделом.
 
-    Это прямое следствие требования задания «не удаляйте данные, которые можно
-    восстановить»: «Промокоды» и «Промокоды и скидки» — один факт в двух
-    разделах, и оба `doc_id` встречаются в разметке. Удаление любого из них
-    уронило бы recall, поэтому пара склеивается только на этапе оценки.
-    Сравнение — по шинглам из 5 слов, порог 0,8 по Jaccard.
+    Сравниваем по шинглам из 5 слов (слова короче 4 букв пропускаем) после
+    нормализации гомоглифов; дублями считаем пары с Jaccard не ниже
+    ``threshold`` (0,8).
     """
     shingle_sets = {d.doc_id: _shingles(d.text) for d in docs}
     parent = {d.doc_id: d.doc_id for d in docs}
@@ -441,7 +550,7 @@ PLACEHOLDER_TEXT_MARKERS = (
 
 
 def is_placeholder(title: str, text: str) -> bool:
-    """Страница-заглушка: не отвечает ни на один вопрос, но близка ко всему."""
+    """Служебная страница без ответа: близка ко всему, но не отвечает на вопросы."""
     lowered_title = title.lower()
     lowered_text = text.lower()
     return any(marker in lowered_title for marker in PLACEHOLDER_TITLE_MARKERS) or any(
@@ -460,7 +569,7 @@ def build_corpus(
     остаются в отчёте: видно, что и почему выбросили.
 
     Правила отбраковки — только для того, что не является справочной статьёй:
-    внутренние регламенты, страницы-заглушки («Раздел в разработке»), обрывки
+    внутренние регламенты, служебные страницы без ответа («Раздел в разработке»), обрывки
     без текста и устаревший архив. Всё восстановимое (кодировка, разметка,
     переносы) чинится выше и остаётся в корпусе; почти-дубли не удаляются,
     а получают alias-группу.
@@ -481,7 +590,7 @@ def build_corpus(
         if is_internal:
             reason = "внутренний документ (не для публикации)"
         elif placeholder:
-            reason = "страница-заглушка («раздел в разработке», «статья обновляется» и т.п.)"
+            reason = "служебная страница без ответа («раздел в разработке», «статья обновляется» и т.п.)"
         elif letters < 20:
             reason = "после очистки нет связного текста"
         # Порог «15 токенов без точки» выбран так, чтобы не выбросить короткий,
@@ -516,7 +625,18 @@ def build_corpus(
         doc.alias_group = aliases.get(doc.doc_id, doc.doc_id)
         if not doc.flags.get("dropped") and len(groups.get(doc.alias_group, [])) > 1:
             doc.flags["duplicate_group"] = groups[doc.alias_group]
+    _merge_alias_texts(docs, aliases)
     return docs, dropped, aliases
+
+
+def alias_groups_summary(docs: list[Document]) -> list[dict]:
+    """Сводка по alias-группам: участники, их уникальные предложения и что сохранилось.
+
+    Нужна, чтобы показать: одинаковые статьи («Чеки и история платежей» и
+    «Квитанции и история оплат») объединены, а полезные факты каждой из них
+    остались в общем тексте (``kept == sentences`` у каждого участника).
+    """
+    return [doc.flags["alias_merge"] for doc in docs if "alias_merge" in doc.flags]
 
 
 def load_raw_dataset(path: Path) -> tuple[list[dict], list[dict]]:

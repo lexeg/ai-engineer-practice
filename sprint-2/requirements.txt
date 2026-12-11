@@ -1,0 +1,10 @@
+# Зависимости проекта «RAG-ассистент поддержки онлайн-кинотеатра».
+# Проверено на Python 3.10+ (Linux, CUDA 12.1) и Python 3.12 (Windows, CPU).
+# Версии transformers/sentence-transformers ограничены сверху: ветка 5.x/6.x
+# требует torch >= 2.6 и ломается на torch 2.5.1+cu121, который стоит на ВМ.
+numpy>=1.26,<3
+torch>=2.2
+transformers>=4.40,<5
+sentence-transformers>=3.0,<4
+faiss-cpu>=1.8
+httpx>=0.27

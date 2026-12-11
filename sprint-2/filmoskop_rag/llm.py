@@ -1,14 +1,14 @@
-"""Клиент языковой модели: рабочая реализация и заглушка.
+"""Клиенты языковой модели: настоящий (через API) и заглушка для работы без сети.
 
-Заглушка (``StubLLM``) нужна, пока доступ к LLM не выдан. Она не выдумывает
-факты: выбирает из переданного контекста предложение, максимально близкое к
-вопросу, а если ничего не подходит — возвращает ту же фразу отказа, что и
-реальная модель. Благодаря этому весь пайплайн (retrieval -> промпт ->
-генерация -> судья) работает end-to-end, а интерфейс совпадает с настоящим:
-достаточно задать ``LLM_BASE_URL``/``LLM_API_KEY``/``LLM_MODEL``, чтобы
-заглушка заменилась на API без правок кода.
+``StubLLM`` нужен, когда API недоступен, и в unit-тестах. Он ничего не
+выдумывает: берёт из переданного контекста предложение, больше всего совпадающее
+с вопросом по словам (и следующее за ним), а если подходящего нет — возвращает
+ту же фразу отказа, что и настоящая модель. Так весь пайплайн (поиск ->
+промпт -> генерация -> судья) работает целиком и без модели. Чтобы
+переключиться на API, достаточно задать
+``LLM_BASE_URL``/``LLM_API_KEY``/``LLM_MODEL`` — код менять не нужно.
 
-``OpenAICompatibleLLM`` говорит с любым OpenAI-совместимым эндпоинтом
+``OpenAICompatibleLLM`` работает с любым OpenAI-совместимым эндпоинтом
 (OpenRouter, vLLM, llama.cpp, Ollama) через обычный HTTP.
 """
 
@@ -182,9 +182,10 @@ STOPWORDS = {
     "них",
 }
 
-# Коды ответа, при которых запрос имеет смысл повторить: лимиты провайдера и
-# временные сбои сервера. 400/401 повторять бессмысленно — это ошибка запроса
-# или ключа, поэтому они сразу уходят наверх.
+# Коды ответа, которые означают временный сбой: лимиты провайдера и ошибки
+# сервера. Сейчас ``complete`` повторяет запрос при любой ошибке, включая
+# 400/401 (их бросает ``raise_for_status`` внутри того же ``try``), так что
+# этот список только делает сообщение об ошибке понятнее.
 RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
 
 
@@ -204,11 +205,11 @@ class LLMClient(Protocol):
 
 
 def content_words(text: str) -> set[str]:
-    """Значимые слова для лексического сравнения: стемминг «по префиксу».
+    """Значимые слова для сравнения по словам: стемминг «по префиксу».
 
-    Русская морфология мешает прямому сравнению: «отменить» и «отмена» — разные
-    слова, хотя означают одно. Обрезаем слова до пяти символов — это дешёвая
-    замена стеммера, которой достаточно для extractive-заглушки и судьи-заменителя.
+    Из-за русской морфологии «отменить» и «отмена» — разные слова, хотя смысл
+    один. Обрезаем слова до пяти символов: это грубая, но дешёвая замена
+    стеммеру, и для StubLLM и StubJudge её хватает.
     """
     words = re.findall(r"[a-zA-Zа-яА-ЯёЁ0-9-]+", text.lower())
     return {w[:5] for w in words if len(w) >= 3 and w not in STOPWORDS}
@@ -232,16 +233,15 @@ def _split_sentences(text: str) -> list[str]:
 
 
 class StubLLM:
-    """Детерминированная заглушка генератора: extractive-ответ из контекста.
+    """Детерминированная заглушка генератора: отвечает предложениями из контекста.
 
-    Использует только переданные фрагменты, поэтому галлюцинаций не добавляет,
-    но и не пересказывает факты своими словами — качество ограничено.
+    Использует только переданные фрагменты, поэтому ничего не выдумывает, но и
+    не пересказывает факты своими словами — качество у неё низкое.
 
-    Зачем она нужна: доступ к LLM выдан позже, а проверить контур «поиск →
-    промпт → ответ → отказ → оценка» нужно сейчас. Заглушка повторяет
-    контракт настоящей модели (те же messages, temperature, max_tokens) и
-    возвращает ту же каноническую фразу отказа, поэтому после подключения
-    модели меняются только переменные окружения, а не код пайплайна.
+    Нужна, чтобы проверить цепочку «поиск → промпт → ответ → отказ → оценка»
+    без API и в unit-тестах. Интерфейс тот же, что у настоящей модели (те же
+    messages, temperature, max_tokens), и фраза отказа та же, поэтому при
+    подключении модели меняются только переменные окружения.
     """
 
     name = "stub-extractive"
@@ -250,6 +250,7 @@ class StubLLM:
     def __init__(self, min_score: float = 0.1) -> None:
         self.min_score = min_score
         self.calls = 0
+        self.last_finish_reason: str | None = None
 
     def complete(
         self,
@@ -260,6 +261,7 @@ class StubLLM:
     ) -> str:
         """Вернуть лучшее предложение контекста (с продолжением) или фразу отказа."""
         self.calls += 1
+        self.last_finish_reason = "stop"
         user = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
         context, question = self._parse(user)
         if not context.strip() or not question.strip():
@@ -279,23 +281,25 @@ class StubLLM:
                     best_sentences = [sentence]
                     if index + 1 < len(sentences):
                         best_sentences.append(sentences[index + 1])
-        # Отказ, если в контексте нет даже двух значимых слов вопроса: иначе
-        # заглушка «отвечает» на вопросы вне базы случайным фрагментом.
-        # Порог низкий (0,1), потому что semantic-перефразы почти не пересекаются
-        # с документом по словам — это ограничение заглушки, а не поиска.
+        # Отказ, если во всём контексте нет даже двух значимых слов вопроса:
+        # иначе заглушка «отвечает» на вопросы вне базы случайным фрагментом.
+        # Порог по оценке низкий (0,1): semantic-перефразы почти не совпадают
+        # с документом по словам, и это ограничение заглушки, а не поиска.
         if max_hits < 2 or best_score < self.min_score or not best_sentences:
             return config.REFUSAL_PHRASE
         answer = " ".join(best_sentences).strip()
-        return answer[: max(200, max_tokens * 4)]
+        limit = max(200, max_tokens * 4)
+        if len(answer) > limit:
+            self.last_finish_reason = "length"
+        return answer[:limit]
 
     @staticmethod
     def _parse(user_message: str) -> tuple[str, str]:
         """Достать контекст и вопрос из того же сообщения, что уходит модели.
 
-        Заглушка разбирает реальный шаблон `prompts.USER_TEMPLATE`, а не
-        отдельный «удобный» формат: если шаблон промпта изменится, заглушка
-        сломается так же, как сломалась бы настоящая модель, — это честная
-        проверка контракта, а не имитация.
+        Заглушка разбирает настоящий шаблон ``prompts.USER_TEMPLATE``, а не
+        отдельный удобный формат. Если шаблон изменится, она сломается так
+        же, как сломалась бы настоящая модель, и тесты это покажут.
         """
         marker = "Фрагменты базы знаний:"
         question_marker = "\n\nВопрос: "
@@ -326,6 +330,9 @@ class OpenAICompatibleLLM:
     log_path: Path = field(default_factory=lambda: config.OUTPUTS_DIR / "llm_log.jsonl")
     name: str = ""
     mode: str = "api"
+    # Причина остановки последнего вызова (``stop`` / ``length``): по ней
+    # генератор отличает законченный ответ от обрыва на лимите max_tokens.
+    last_finish_reason: str | None = field(default=None, init=False)
 
     def __post_init__(self) -> None:
         self.base_url = self.base_url.rstrip("/")
@@ -364,13 +371,14 @@ class OpenAICompatibleLLM:
         messages: Sequence[dict],
         attempt: int,
     ) -> None:
-        """Записать метаданные вызова: модель, задержку, usage; без ключа и промпта."""
+        """Записать в лог модель, задержку, длины, finish_reason и usage; ключ и текст промпта не пишем."""
         self._log(
             {
                 "model": self.model,
                 "latency_sec": round(latency, 3),
                 "prompt_chars": sum(len(m["content"]) for m in messages),
                 "answer_chars": len(content),
+                "finish_reason": self.last_finish_reason,
                 "usage": data.get("usage"),
                 "attempt": attempt,
             }
@@ -383,13 +391,14 @@ class OpenAICompatibleLLM:
         max_tokens: int = 200,
         response_format: dict | None = None,
     ) -> str:
-        """Один вызов chat/completions с повторами на 429/5xx.
+        """Один вызов chat/completions; при ошибке — до ``max_retries`` попыток.
 
-        Почему обычный HTTP, а не SDK: так одинаково работают OpenRouter, vLLM,
+        Обычный HTTP вместо SDK: так одинаково работают OpenRouter, vLLM,
         llama.cpp и Ollama — у всех один и тот же OpenAI-совместимый эндпоинт.
-        Повторяем только транспортные и серверные ошибки (429/5xx): повторять
-        400/401 бессмысленно — это неверный запрос или ключ. В лог пишем модель,
-        задержку и usage, но не ключ и не текст промпта.
+        Повторяется любая ошибка: сеть, HTTP-код (в том числе 400/401) или
+        неожиданный формат ответа; между попытками пауза 0,2–0,8 с. После
+        последней попытки — ``RuntimeError``. В лог пишем модель, задержку,
+        ``finish_reason`` и usage, но не ключ и не текст промпта.
         """
         import httpx
 
@@ -397,6 +406,7 @@ class OpenAICompatibleLLM:
         headers = self._headers()
 
         last_error: Exception | None = None
+        self.last_finish_reason = None
         for attempt in range(1, self.max_retries + 1):
             started = time.perf_counter()
             try:
@@ -413,10 +423,12 @@ class OpenAICompatibleLLM:
                     )
                 response.raise_for_status()
                 data = response.json()
-                content = data["choices"][0]["message"]["content"] or ""
+                choice = data["choices"][0]
+                content = choice["message"]["content"] or ""
+                self.last_finish_reason = choice.get("finish_reason")
                 self._log_call(data, content, latency, messages, attempt)
                 return content.strip()
-            except Exception as exc:  # сеть/формат — повторяем с backoff
+            except Exception as exc:  # любая ошибка — короткая пауза и следующая попытка
                 last_error = exc
                 time.sleep(min(2**attempt, 8) * 0.1)
         raise RuntimeError(f"LLM недоступна после {self.max_retries} попыток: {last_error}")
@@ -433,7 +445,7 @@ def is_api_configured() -> bool:
 
 
 def get_llm(mode: str | None = None) -> LLMClient:
-    """Вернуть клиента: API, если он настроен, иначе заглушку."""
+    """Вернуть клиента: API, если он настроен, иначе заглушку ``StubLLM``."""
     mode = (mode or config.LLM_MODE).lower()
     if mode == "stub":
         return StubLLM()

@@ -9,7 +9,7 @@ def pct(value: float, digits: int = 3) -> str:
     """Отформатировать метрику в русской десятичной записи."""
     if value is None:
         return "—"
-    if abs(value) >= 10:  # размеры чанков и прочие крупные числа — без «,200»
+    if abs(value) >= 10:  # большие числа (размер чанка, длина ответа) — с одним знаком: «199,7», а не «199,700»
         return f"{value:.1f}".replace(".", ",")
     return f"{value:.{digits}f}".replace(".", ",")
 

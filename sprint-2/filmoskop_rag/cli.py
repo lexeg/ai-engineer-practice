@@ -104,17 +104,17 @@ def cmd_ask(args: argparse.Namespace) -> int:
     generator = GroundedGenerator(retriever, get_llm())
     answer = generator.answer(args.query, k=args.k, mode=args.mode, threshold=args.threshold)
     print("\nОтвет:", answer.text)
-    print("Отказ:", answer.refused)
+    print("Отказ:", answer.refused, "| вид ответа:", answer.refusal_kind, "| оборван:", answer.truncated)
     return 0
 
 
 def cmd_llm_check(args: argparse.Namespace) -> int:
-    """Проверить доступ к LLM двумя короткими запросами."""
+    """Проверить доступ к LLM одним коротким запросом про ошибку P-102."""
     from .llm import get_llm, is_api_configured
 
     if not is_api_configured():
         print("LLM не настроена: LLM_BASE_URL/LLM_API_KEY/LLM_MODEL пусты.")
-        print("Работает заглушка StubLLM. Инструкция: docs/LLM_SETUP.md")
+        print("LLM не настроена: используется offline fallback StubLLM. Инструкция: docs/LLM_SETUP.md")
         return 1
     llm = get_llm("api")
     messages = [

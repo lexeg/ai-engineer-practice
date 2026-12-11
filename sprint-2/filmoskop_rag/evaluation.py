@@ -1,9 +1,9 @@
 """Метрики retrieval и генерации, сводный профиль и парный бутстрап.
 
-Метрики поиска считаются на уровне **разделов**, а не чанков: разметка
-``relevant_docs`` ссылается на разделы, и один раздел учитывается один раз,
-даже если в выдачу попали два его чанка. Почти-дубли сводятся к одной
-alias-группе, чтобы один факт не считался дважды.
+Метрики поиска считаются по разделам, а не по чанкам: разметка
+``relevant_docs`` ссылается на разделы, поэтому раздел учитывается один раз,
+даже если в выдачу попали два его чанка. Статьи одной alias-группы считаются
+одним разделом, чтобы один факт не засчитывался дважды.
 
 Формулы — из урока «Метрики retrieval»:
 
@@ -22,13 +22,13 @@ from collections import defaultdict
 import numpy as np
 
 from . import config
-from .generation import Answer
+from .generation import ANSWER, SOFT_REFUSAL, Answer
 from .judge import Judge
 from .retrieval import RetrievalResult
 
 
 def _mean(values: list[float]) -> float:
-    """Среднее с округлением до 4 знаков; пустой список — 0,0 (как в отчёте)."""
+    """Среднее с округлением до 4 знаков; для пустого списка — 0,0."""
     return round(float(np.mean(values)), 4) if values else 0.0
 
 
@@ -65,19 +65,17 @@ def retrieval_row(
 
     Формулы урока «Метрики retrieval»:
         precision@K = |H| / K,  recall@K = |H| / |R|,  RR = 1 / r1.
-    Тонкость из задания: разметка дана по разделам, а поиск возвращает
-    чанки, поэтому сначала top-K чанков переводится в уникальные разделы
-    (``_unique_docs``), и только потом считается пересечение с
-    ``relevant_docs``. Один раздел учитывается один раз, даже если в выдачу
-    попали два его чанка.
+    Разметка дана по разделам, а поиск возвращает чанки, поэтому сначала
+    top-K чанков переводим в уникальные разделы (``_unique_docs``) и только
+    потом сравниваем с ``relevant_docs``. Делитель precision всегда K, даже
+    если найдено меньше K разделов.
 
-    ``got_docs`` позволяет передать уже посчитанный список разделов, если
-    вызывающий код строит по нему ещё и кривую recall@K: второй вызов
-    ``_unique_docs`` на тот же результат не нужен.
+    ``got_docs`` — уже посчитанный список разделов: его передаёт
+    ``evaluate_retrieval``, который по тому же списку строит кривую recall@K.
 
-    Здесь же считается верхняя граница precision: при одном релевантном разделе и
-    K=5 precision@5 не может превысить 0,2. Без верхней границы число не читается —
-    это отдельное требование урока.
+    Заодно считаем верхнюю границу precision: при одном релевантном разделе
+    и K=5 precision@5 не может быть больше 0,2, и без этой границы число
+    трудно оценить.
     """
     unique = _unique_docs(result.hits, alias_of) if got_docs is None else got_docs
     got_docs = unique[:k]
@@ -88,7 +86,7 @@ def retrieval_row(
         if doc in relevant:
             rr = 1.0 / rank
             break
-    precision = len(hits) / len(got_docs) if got_docs else 0.0
+    precision = len(hits) / k if k else 0.0
     recall = len(hits) / len(relevant) if relevant else 0.0
     return {
         "query": query["query"],
@@ -200,6 +198,8 @@ def evaluate_answers(
             "gold": query["gold"],
             "answer": answer.text,
             "refused": answer.refused,
+            "refusal_kind": answer.refusal_kind,
+            "truncated": answer.truncated,
             "in_base": bool(query["relevant_docs"]),
             "faithfulness": faith.score,
             "faithfulness_reason": faith.reason,
@@ -210,6 +210,10 @@ def evaluate_answers(
             "latency_sec": answer.latency_sec,
             "n_context": len(answer.context_texts),
             "context_titles": [hit.chunk.title for hit in answer.hits],
+            "context_doc_ids": answer.doc_ids,
+            # Полные фрагменты в порядке промпта: ручной разбор сравнивает ответ
+            # ровно с тем, что видела модель, а не с повторным поиском.
+            "context": answer.prompt_context,
         }
         if retrieval_rows is not None:
             retrieval = retrieval_rows[len(rows)]
@@ -235,6 +239,12 @@ def evaluate_answers(
         "refusals": int(sum(1 for r in rows if r["refused"])),
         "proper_refusals": int(sum(1 for r in gap if r["refused"])),
         "false_refusals": int(sum(1 for r in answerable if r["refused"])),
+        # Отказ своими словами считается отдельно: по смыслу это отказ, но не
+        # согласованная фраза, которую требует задание.
+        "soft_refusals": _count_kind(rows, SOFT_REFUSAL),
+        "gap_soft_refusals": _count_kind(gap, SOFT_REFUSAL),
+        "gap_answered": _count_kind(gap, ANSWER),
+        "truncated": int(sum(1 for r in rows if r["truncated"])),
         "gap_correctness": _mean([r["correctness"] for r in gap]),
         "answerable_correctness": _mean([r["correctness"] for r in answerable]),
         "avg_latency_sec": _mean([r["latency_sec"] for r in rows]),
@@ -250,23 +260,34 @@ def evaluate_answers(
             "faithfulness": _nanmean([r["faithfulness"] for r in items]),
             "answer_relevance": _nanmean([r["relevance"] for r in items]),
             "refusals": int(sum(1 for r in items if r["refused"])),
+            "soft_refusals": _count_kind(items, SOFT_REFUSAL),
+            "truncated": int(sum(1 for r in items if r["truncated"])),
         }
     return {"overall": overall, "by_kind": by_kind, "rows": rows}
+
+
+def _count_kind(rows: list[dict], kind: str) -> int:
+    """Сколько ответов данного вида (``refusal`` / ``soft_refusal`` / ``answer``)."""
+    return int(sum(1 for r in rows if r["refusal_kind"] == kind))
 
 
 # --- Диагностика --------------------------------------------------------------
 
 
 def diagnose(row: dict) -> str:
-    """Связать наблюдаемую проблему с компонентом пайплайна (матрица диагнозов).
+    """Связать наблюдаемую проблему с участком пайплайна (матрица диагнозов).
 
-    Порядок проверок — из урока и он не случайный: сначала «есть ли ответ в
-    базе вообще», затем «доехал ли нужный раздел», и только при полном
-    контексте низкая оценка однозначно указывает на генерацию. Если поменять
-    порядок, ошибка поиска будет выглядеть как ошибка модели.
+    Порядок проверок взят из урока и важен: сначала — есть ли ответ в базе,
+    затем — дошёл ли нужный раздел до промпта, и только при полном контексте
+    низкая оценка указывает на генерацию. При другом порядке ошибка поиска
+    выглядела бы как ошибка модели.
     """
     if not row["in_base"]:
-        return "пробел в данных, отказ уместен" if row["refused"] else "пробел в данных + ошибка генерации"
+        if row["refused"]:
+            return "пробел в данных, отказ уместен"
+        if row.get("refusal_kind") == SOFT_REFUSAL:
+            return "пробел в данных, отказ без согласованной фразы"
+        return "пробел в данных + ошибка генерации"
     if row.get("full_coverage") is False:
         if row["faithfulness"] < config.FAITHFULNESS_THRESHOLD:
             return "неполный retrieval + галлюцинация генератора"
@@ -283,7 +304,13 @@ def diagnose(row: dict) -> str:
 
 
 def worst_queries(rows: list[dict], n: int = 8) -> list[dict]:
-    """Худшие запросы для ручного разбора: сначала неверные ответы при найденном контексте."""
+    """Худшие запросы для ручного разбора.
+
+    Сортировка: сначала неверные ответы, среди них — с более высокой
+    faithfulness (модель следовала контексту, а ответ всё равно неверный),
+    затем с меньшим recall@5. Полные тексты фрагментов в отчёт не
+    копируются — они есть в ``answers.jsonl``.
+    """
     ranked = sorted(
         rows,
         key=lambda r: (
@@ -292,7 +319,7 @@ def worst_queries(rows: list[dict], n: int = 8) -> list[dict]:
             r.get("recall@5", 0),
         ),
     )
-    return ranked[:n]
+    return [{k: v for k, v in row.items() if k != "context"} for row in ranked[:n]]
 
 
 # --- Парный бутстрап ----------------------------------------------------------
@@ -301,12 +328,12 @@ def worst_queries(rows: list[dict], n: int = 8) -> list[dict]:
 def bootstrap_ci(before: list[float], after: list[float], n_boot: int = config.BOOTSTRAP_ROUNDS, seed: int = config.SEED) -> dict:
     """95%-й доверительный интервал разницы (парный бутстрап, 10 000 итераций).
 
-    Почему парный: сравниваются ответы на **одних и тех же** запросах, поэтому
-    разница считается построчно (after − before), а не как разность двух
-    средних — так из сравнения уходит разброс между запросами. 10 000 выборок
-    с возвращением, перцентили 2,5/97,5 — процедура из урока «Итоговый
-    анализ». Ноль внутри интервала означает «улучшение не доказано»; на 66
-    запросах это обычная ситуация, и её нужно называть вслух.
+    Бутстрап парный, потому что сравниваем ответы на одних и тех же запросах:
+    разница считается по каждому запросу (after − before), а не как разность
+    двух средних, и разброс между запросами в неё не попадает. Процедура из
+    урока «Итоговый анализ»: 10 000 выборок с возвращением, перцентили 2,5 и
+    97,5. Если ноль внутри интервала, улучшение не доказано; на 66 запросах
+    так бывает часто, и в выводах это нужно указывать.
     """
     diff = np.array(after, dtype=float) - np.array(before, dtype=float)
     rng = np.random.default_rng(seed)

@@ -97,6 +97,57 @@ class ChunkingTests(unittest.TestCase):
         self.assertTrue(chunks[0].text.startswith("Отмена подписки"))
 
 
+class DedupTests(unittest.TestCase):
+    """Дубли: гомоглифы, почти-совпадения и сохранение уникальных фактов."""
+
+    @staticmethod
+    def _doc(doc_id: int, text: str) -> data.Document:
+        return data.Document(doc_id, f"t{doc_id}", "c", "text", text, text)
+
+    def test_homoglyph_duplicate_is_grouped(self) -> None:
+        cyrillic = "Ошибка P-102 появляется когда число одновременных просмотров превышает лимит тарифа"
+        latin = "Ошибкa P-102 пoявляется кoгда числo oднoвременных прoсмотрoв превышает лимит тарифа"
+        groups = data.find_duplicate_groups([self._doc(1, cyrillic), self._doc(2, latin)])
+        self.assertEqual(groups[1], groups[2])
+
+    def test_near_duplicate_devices_is_grouped(self) -> None:
+        body = (
+            "Телевизоры Samsung Tizen модели с 2018 года, LG webOS 4.0 и новее, "
+            "телевизоры и приставки на Android TV 9 и новее. Приставки Apple TV tvOS 15 и новее. "
+            "Телефоны и планшеты iOS 15 и новее, Android 9 и новее. Игровые консоли PlayStation 5 и Xbox Series. "
+            "На устройствах вне списка работа приложения не гарантируется. Если устройство не указано, поддержка не гарантируется."
+        )
+        left = "Поддерживаемые устройства. " + body
+        right = "На каких устройствах работает сервис. " + body
+        groups = data.find_duplicate_groups([self._doc(1, left), self._doc(2, right)])
+        self.assertEqual(groups[1], groups[2])
+
+    def test_unrelated_docs_are_not_grouped(self) -> None:
+        left = "Ошибка P-102 означает превышение лимита одновременных просмотров на аккаунте."
+        right = "Скачивание фильмов доступно на телефонах и планшетах до двадцати загрузок."
+        groups = data.find_duplicate_groups([self._doc(1, left), self._doc(2, right)])
+        self.assertNotEqual(groups[1], groups[2])
+
+    def test_merge_keeps_unique_sentences(self) -> None:
+        canonical = self._doc(1, "Общий факт один. Уникальный факт канона.")
+        duplicate = self._doc(2, "Общий факт один. Уникальный факт дубля.")
+        data._merge_alias_texts([canonical, duplicate], {1: 1, 2: 1})
+        self.assertIn("Уникальный факт канона", canonical.text)
+        self.assertIn("Уникальный факт дубля", canonical.text)
+        self.assertEqual(duplicate.flags.get("merged_into"), 1)
+
+    def test_merge_summary_counts_unique_sentences(self) -> None:
+        canonical = self._doc(1, "Общий факт один. Уникальный факт канона.")
+        duplicate = self._doc(2, "Общий факт один. Уникальный факт дубля.")
+        data._merge_alias_texts([canonical, duplicate], {1: 1, 2: 1})
+        summary = data.alias_groups_summary([canonical, duplicate])
+        self.assertEqual(len(summary), 1)
+        self.assertEqual(summary[0]["merged_sentences"], 3)
+        for member in summary[0]["members"]:
+            self.assertEqual(member["unique_sentences"], 1)
+            self.assertEqual(member["kept"], member["sentences"])
+
+
 class MetricsTests(unittest.TestCase):
     """Метрики: формулы, верхние границы, alias-группы."""
 
@@ -112,8 +163,22 @@ class MetricsTests(unittest.TestCase):
             )
             row = evaluation.retrieval_row(result, {"query": "q", "kind": "semantic", "relevant_docs": [2]}, {}, k=5)
         self.assertAlmostEqual(row["recall@5"], 1.0)
-        self.assertAlmostEqual(row["precision@5"], 0.5)
+        self.assertAlmostEqual(row["precision@5"], 0.2)
         self.assertAlmostEqual(row["rr"], 0.5)
+
+    def test_precision_uses_k_when_fewer_results(self) -> None:
+        result = retrieval.RetrievalResult(
+            query="q",
+            hits=[SearchHit(Chunk("1:0", 1, "a", "c", "t", 10, "s", 0, 1), 0.9, 0)],
+            mode="dense",
+        )
+        row = evaluation.retrieval_row(result, {"query": "q", "kind": "semantic", "relevant_docs": [1]}, {}, k=5)
+        self.assertAlmostEqual(row["precision@5"], 0.2)
+
+    def test_precision_empty_result_is_zero(self) -> None:
+        result = retrieval.RetrievalResult(query="q", hits=[], mode="dense")
+        row = evaluation.retrieval_row(result, {"query": "q", "kind": "semantic", "relevant_docs": [1]}, {}, k=5)
+        self.assertEqual(row["precision@5"], 0.0)
 
     def test_alias_group_counts_once(self) -> None:
         result = retrieval.RetrievalResult(
@@ -188,9 +253,19 @@ class RetrievalTests(unittest.TestCase):
         unique = retrieval._dedupe_by_doc(hits)
         self.assertEqual([hit.chunk.doc_id for hit in unique], [0, 1])
 
+    def test_dedupe_by_alias_group(self) -> None:
+        chunks = [
+            Chunk("105:0", 105, "a", "c", "t", 5, "s", 0, 105),
+            Chunk("158:0", 158, "b", "c", "t", 5, "s", 0, 105),
+            Chunk("1:0", 1, "c", "c", "t", 5, "s", 0, 1),
+        ]
+        hits = [SearchHit(c, 0.9 - i * 0.1, i) for i, c in enumerate(chunks)]
+        unique = retrieval._dedupe_by_doc(hits)
+        self.assertEqual([hit.chunk.doc_id for hit in unique], [105, 1])
+
 
 class GenerationTests(unittest.TestCase):
-    """Генерация и заглушка LLM."""
+    """Генерация, распознавание отказа и заглушка StubLLM."""
 
     def test_stub_answers_from_context(self) -> None:
         stub = llm.StubLLM()
@@ -210,9 +285,112 @@ class GenerationTests(unittest.TestCase):
         self.assertTrue(generation.is_refusal("В базе знаний ответа нет"))
         self.assertFalse(generation.is_refusal("Ошибка P-102 означает лимит просмотров"))
 
+    def test_refusal_phrase_variants(self) -> None:
+        self.assertTrue(generation.is_refusal("В базе знаний ответа нет."))
+        self.assertTrue(generation.is_refusal("«в базе знаний ответа нет»"))
+        self.assertEqual(generation.refusal_kind("В базе знаний ответа нет. Но есть похожий раздел."), generation.SOFT_REFUSAL)
+
+    def test_tariff_answer_is_not_refusal(self) -> None:
+        # Содержательный ответ с «не указано» внутри сравнения — это ответ, а не отказ.
+        answer = (
+            "Разница между тарифами «Стандарт» и «Максимум»:\n"
+            "*   **Звук:** «Максимум» включает звук 5.1 (в «Стандарте» не указано).\n"
+            "Текущий тариф действует до конца оплаченного периода."
+        )
+        self.assertFalse(generation.is_refusal(answer))
+        self.assertEqual(generation.refusal_kind(answer), generation.ANSWER)
+
+    def test_student_discount_is_soft_refusal(self) -> None:
+        # Отказ своими словами: по смыслу отказ, но не согласованная фраза.
+        answer = (
+            "Скидка для студентов не упоминается в предоставленных фрагментах. "
+            "В разделе «Акции и специальные предложения» говорится, что сервис проводит акции."
+        )
+        self.assertFalse(generation.is_refusal(answer))
+        self.assertEqual(generation.refusal_kind(answer), generation.SOFT_REFUSAL)
+
+    def test_looks_truncated(self) -> None:
+        self.assertTrue(generation.looks_truncated("Текущий тариф действует до конца периода, а новый включится"))
+        self.assertFalse(generation.looks_truncated("Ответ закончен."))
+        self.assertFalse(generation.looks_truncated("*   **Пункт списка.**"))
+        self.assertFalse(generation.looks_truncated("В базе знаний ответа нет"))
+
+    def test_generator_passes_max_tokens_and_marks_truncation(self) -> None:
+        class FakeRetriever:
+            def retrieve(self, query, k, mode, threshold):
+                hit = SearchHit(Chunk("1:0", 1, "Тарифы", "c", "Тариф Стандарт стоит 299 рублей.", 8, "s", 0, 1), 0.9, 0)
+                return retrieval.RetrievalResult(query=query, hits=[hit], mode=mode)
+
+        class FakeLLM:
+            name, mode, last_finish_reason = "fake", "api", None
+
+            def complete(self, messages, temperature=0.0, max_tokens=200, response_format=None):
+                self.max_tokens = max_tokens
+                self.last_finish_reason = "length"
+                return "Тариф Стандарт стоит"
+
+        fake = FakeLLM()
+        answer = generation.GroundedGenerator(FakeRetriever(), fake).answer("сколько стоит Стандарт", max_tokens=512)
+        self.assertEqual(fake.max_tokens, 512)
+        self.assertTrue(answer.truncated)
+        self.assertEqual(answer.refusal_kind, generation.ANSWER)
+
+    def test_prompt_context_follows_prompt_order(self) -> None:
+        answer = generation.Answer(query="q", text="t", refused=False, context_texts=["a", "b", "c", "d", "e"])
+        context = answer.prompt_context
+        self.assertEqual([item["n"] for item in context], [1, 2, 3, 4, 5])
+        self.assertEqual([item["rank"] for item in context], [1, 3, 5, 4, 2])
+        self.assertEqual([item["text"] for item in context], ["a", "c", "e", "d", "b"])
+
+    def test_stub_reports_finish_reason(self) -> None:
+        stub = llm.StubLLM()
+        stub.complete([{"role": "user", "content": "Фрагменты базы знаний:\n[1] Тарифы.\n\nВопрос: q"}])
+        self.assertEqual(stub.last_finish_reason, "stop")
+
+
+class AnswerProfileTests(unittest.TestCase):
+    """Профиль генерации: виды отказов, обрывы, полный контекст в строках."""
+
+    @staticmethod
+    def _answer(text: str, truncated: bool = False) -> generation.Answer:
+        return generation.Answer(
+            query="q",
+            text=text,
+            refused=generation.is_refusal(text),
+            context_texts=["фрагмент"],
+            refusal_kind=generation.refusal_kind(text),
+            truncated=truncated,
+        )
+
+    def test_profile_counts_refusal_kinds_and_truncation(self) -> None:
+        answers = [
+            self._answer("В базе знаний ответа нет"),
+            self._answer("Скидка для студентов не упоминается в предоставленных фрагментах."),
+            self._answer("Нет, семейного тарифа нет."),
+            self._answer("Тариф Стандарт стоит", truncated=True),
+        ]
+        queries = [
+            {"query": "q1", "kind": "gap", "gold": "отказ", "relevant_docs": []},
+            {"query": "q2", "kind": "gap", "gold": "отказ", "relevant_docs": []},
+            {"query": "q3", "kind": "gap", "gold": "отказ", "relevant_docs": []},
+            {"query": "q4", "kind": "exact", "gold": "299 рублей", "relevant_docs": [1]},
+        ]
+        profile = evaluation.evaluate_answers(answers, queries, judge.StubJudge())
+        overall = profile["overall"]
+        self.assertEqual(overall["proper_refusals"], 1)
+        self.assertEqual(overall["gap_soft_refusals"], 1)
+        self.assertEqual(overall["gap_answered"], 1)
+        self.assertEqual(overall["false_refusals"], 0)
+        self.assertEqual(overall["truncated"], 1)
+        self.assertEqual(profile["rows"][3]["context"][0]["text"], "фрагмент")
+
+    def test_diagnose_soft_refusal_on_gap(self) -> None:
+        row = {"in_base": False, "refused": False, "refusal_kind": generation.SOFT_REFUSAL}
+        self.assertEqual(evaluation.diagnose(row), "пробел в данных, отказ без согласованной фразы")
+
 
 class JudgeTests(unittest.TestCase):
-    """Судья-заменитель: отказ, корректность, верность контексту."""
+    """StubJudge: отказ, correctness, faithfulness."""
 
     def test_refusal_is_faithful(self) -> None:
         score = judge.StubJudge().faithfulness("В базе знаний ответа нет", "любой контекст")
